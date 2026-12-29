@@ -66,6 +66,10 @@ export function resumeSession(mode, now) {
   mode.pausedAt = null;
 }
 
+/** How long to work before a break reminder, in minutes. Anything odd in a save means the usual 50. */
+export const BREAK_EVERY = [25, 50, 90];
+export const breakEvery = (minutes) => (BREAK_EVERY.includes(minutes) ? minutes : 50);
+
 /** A break after a timed focus: 5 minutes, or 10 after a long one. */
 export const restFor = (minutes) => (minutes >= 50 ? 10 : 5) * MIN;
 

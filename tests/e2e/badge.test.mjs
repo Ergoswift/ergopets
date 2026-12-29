@@ -45,6 +45,7 @@ test('badge: hidden until a mode starts, then counts down, pauses and carries on
 test('badge: a finished focus becomes a break, then an offer, then goes away by itself', async () => {
   const { page, ctx, errors } = await open({ storage: at25 });
   await page.click('#dock-mode');
+  await page.mouse.move(170, 480); // the bar changes width with the clock, and could slide the sound button under a resting mouse
   await rewind(page, 25 * 60000);
   assert.match(await words(page), /^Break time(5:00|4:5\d) remaining$/);
   assert.equal(await page.evaluate(() => window.__ergopets.yard.mode), 'free');

@@ -1,7 +1,8 @@
 import { Yard, makeRng } from '../engine/yard.js';
 import { ACCESSORIES, isUnlocked, lockReason, recordVisit, isBirthday } from '../engine/progress.js';
 import { SpriteBank, drawAccessories } from '../render/sprites.js';
-import { BreakWatcher, SOUNDS as AMBIENT, MODE_SOUNDS, chooseMix, sessionAt, pauseSession, resumeSession, restFor } from '../engine/wellbeing.js';
+import { BreakWatcher, SOUNDS as AMBIENT, MODE_SOUNDS, chooseMix, sessionAt, pauseSession, resumeSession, restFor, breakEvery } from '../engine/wellbeing.js';
+import { STORE } from './channel.js';
 import { Soundscape } from './soundscape.js';
 import { load, save, reset, upgrade, loadPlace, savePlace, onSavedElsewhere } from './storage.js';
 import { connectExcel } from './excel-adapter.js';
@@ -296,7 +297,7 @@ function refreshChip() {
 // ------------------------------------------------------------------ Premium
 // Shown by name with a small lock, and nothing more: none of it is in this version.
 const LOCK = '<svg class="lock" width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="Premium"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>';
-const PREMIUM = { modes: ['Energise', 'Unwind'], sounds: ['Birds', 'Waves', 'Breeze', 'Fireplace', 'Crickets', 'Soft noise'] };
+const PREMIUM = STORE ? { modes: [], sounds: [] } : { modes: ['Energise', 'Unwind'], sounds: ['Birds', 'Waves', 'Breeze', 'Fireplace', 'Crickets', 'Soft noise'] };
 function lockedItem(name, className) {
   const el = document.createElement('div'), label = document.createElement('span');
   el.className = `${className} locked`;
@@ -312,6 +313,14 @@ const MODE_INFO = {
   focus: ['Focus', 'The light dims and pets work quietly beside you.'],
 };
 const breaks = new BreakWatcher();
+let breakNoteUntil = 0;
+/** A pet stretches, and a line under the top bar says why. It goes by itself. */
+function remindBreak(why) {
+  yard.takeBreak();
+  $('mode-note').textContent = why;
+  breakNoteUntil = Date.now() + 30000;
+}
+function clearBreakNote() { if (breakNoteUntil && Date.now() >= breakNoteUntil) { breakNoteUntil = 0; $('mode-note').textContent = ''; } }
 
 function modeNote() {
   const { id, until, pausedAt } = state.mode;
@@ -327,6 +336,7 @@ function setMode(id) {
   m.day = isoToday();
   if (id !== 'free') m.last = id;
   m.pausedAt = m.rest = null;
+  if (breakNoteUntil) { breakNoteUntil = 1; clearBreakNote(); }
   resumeSound = false;
   persist();
   if (yard.paused && id !== 'free') togglePause();
@@ -352,7 +362,7 @@ function endMode({ quietly = false } = {}) {
   setChipNote('Focus time is up', 30000);
   yard.treat();
   confetti();
-  if (state.settings.breakNudge && !yard.paused) yard.takeBreak();
+  if (state.settings.breakNudge && !yard.paused) remindBreak(`Time for a break. You focused for ${minutes} minutes.`);
 }
 
 function renderModes() {
@@ -387,8 +397,10 @@ function wellbeingTick() {
   if (m.id !== 'free' && m.day !== isoToday()) endMode({ quietly: true });
   else if (m.until && !m.pausedAt && now >= m.until) endMode();
   showBadge();
+  clearBreakNote();
+  breaks.everyMs = breakEvery(s.breakEvery) * 60000;
   const undisturbed = m.id === 'focus' && m.until; // the timer's end is the cue
-  if (s.breakNudge && !yard.paused && !undisturbed && breaks.check(now)) yard.takeBreak();
+  if (s.breakNudge && !yard.paused && !undisturbed && breaks.check(now)) remindBreak(`Time for a break? You’ve worked for about ${breakEvery(s.breakEvery)} minutes.`);
 }
 
 // ------------------------------------------------------------------ session badge
@@ -1305,6 +1317,7 @@ function showSettings() {
   $('set-reactions').checked = s.reactions;
   $('set-sleep').value = String(s.sleepAfterMs);
   $('set-break').checked = s.breakNudge;
+  $('set-break-every').value = String(breakEvery(s.breakEvery));
   $('set-climb').checked = s.climbing !== false;
   $('set-events').value = String(s.events);
   $('set-scene').value = s.scene || 'auto';
@@ -1361,6 +1374,29 @@ function setupPlace() {
   box.addEventListener('blur', () => { shut(); if (!box.value.trim() && place) choose(null); else box.value = place ? place.name : ''; });
 }
 
+// ------------------------------------------------------------------ Store edition
+/** The focus tools come first, and only what works today is shown. */
+function setupStore() {
+  if (!STORE) return;
+  yard.settings.tidy = true;
+  document.querySelectorAll('[data-premium]').forEach((el) => el.remove());
+  $('events-hint').textContent = 'Zoomies, piggybacks and visitors in the sky. Never during Focus.';
+  $('tile-modes').textContent = TITLES.modes = 'Focus';
+  document.querySelector('.apps').prepend(...['modes', 'sounds'].map((v) => document.querySelector(`[data-open="${v}"]`)));
+  $('view-modes').append($('break-settings')); // reminders sit with the timer
+  document.querySelector('[data-goto="modes"]').textContent = 'Focus and breaks';
+  if (POPOUT || state.welcomed) return;
+  $('welcome').hidden = false;
+  const done = () => {
+    $('welcome').hidden = true;
+    state.welcomed = true;
+    if ($('welcome-break').checked) { state.settings.breakNudge = yard.settings.breakNudge = true; breaks.reset(); showSettings(); }
+    persist();
+  };
+  $('welcome-focus').addEventListener('click', () => { done(); state.mode.minutes = 25; setMode('focus'); });
+  $('welcome-look').addEventListener('click', done);
+}
+
 function setupSettings() {
   showSettings();
   setupPlace();
@@ -1371,6 +1407,7 @@ function setupSettings() {
     s.sleepAfterMs = Number($('set-sleep').value);
     if ($('set-break').checked && !s.breakNudge) breaks.reset(); // the 50 minutes start when it's switched on
     s.breakNudge = $('set-break').checked;
+    s.breakEvery = Number($('set-break-every').value);
     s.climbing = $('set-climb').checked;
     s.events = Number($('set-events').value);
     s.units = $('set-units').value;
@@ -1386,7 +1423,7 @@ function setupSettings() {
     wellbeingTick();
     if (sizeChanged) resize();
   };
-  ['set-reactions', 'set-sleep', 'set-break', 'set-climb', 'set-events', 'set-scene', 'set-size', 'set-weather', 'set-precise', 'set-units'].forEach((id) => $(id).addEventListener('change', apply));
+  ['set-reactions', 'set-sleep', 'set-break', 'set-break-every', 'set-climb', 'set-events', 'set-scene', 'set-size', 'set-weather', 'set-precise', 'set-units'].forEach((id) => $(id).addEventListener('change', apply));
   $('set-reset').addEventListener('click', () => {
     if (!resetArmed) {
       resetArmed = true;
@@ -1444,6 +1481,7 @@ async function start() {
   setupSounds();
   setupDock();
   setupSettings();
+  setupStore();
   setupWeather();
   refreshChip();
   refreshWeather();

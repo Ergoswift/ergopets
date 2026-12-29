@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ErgoPets</title>
-  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <script src="https://officeapis.public.onecdn.static.microsoft/1/office.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Pixelify+Sans:wght@600;700&display=swap">
   <link rel="stylesheet" href="taskpane.css">
@@ -71,6 +71,19 @@
     </button>
   </div>
 
+  <section class="welcome" id="welcome" role="dialog" aria-labelledby="welcome-title" hidden>
+    <h1 id="welcome-title">Focus, breaks and calm sounds for long spreadsheet days</h1>
+    <ul>
+      <li><strong>Focus timer</strong> Work in timed sessions with the time left in view.</li>
+      <li><strong>Break reminders</strong> A quiet nudge at a natural pause in your work.</li>
+      <li><strong>Lofi and rain</strong> Background sound, only when you play it.</li>
+    </ul>
+    <p class="hint">The pets keep you company. ErgoPets never reads or changes your cells.</p>
+    <label class="check"><input type="checkbox" id="welcome-break"> Remind me to take breaks</label>
+    <div class="welcome-acts"><button class="btn" id="welcome-focus" type="button">Start 25 minutes of focus</button><button class="btn ghost" id="welcome-look" type="button">Look around first</button></div>
+    <p class="hint small">The sky shows the weather for your time zone’s main city. Change your city or turn it off in Settings.</p>
+  </section>
+
   <section class="phone" id="phone" hidden aria-label="PetPhone">
     <div class="phone-head">
       <button class="back" id="phone-back" aria-label="Back" hidden>
@@ -85,12 +98,12 @@
     <div class="view" id="view-home">
       <div class="apps">
         <button class="app" data-open="pets"><span class="tile t1"><canvas data-icon="miso"></canvas></span>My pets</button>
-        <button class="app" data-open="maker"><span class="tile t2"><canvas data-icon="biscuit"></canvas><svg class="lock" width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="Premium"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>Make a pet</button>
+        <button class="app" data-open="maker" data-premium><span class="tile t2"><canvas data-icon="biscuit"></canvas><svg class="lock" width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="Premium"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>Make a pet</button>
         <button class="app" data-open="mail"><span class="tile t9"><svg width="30" height="24" viewBox="0 0 15 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2B1B1E" d="M1 1h13v10H1z"/><path fill="#fff" d="M2 2h11v8H2z"/><path fill="#CDBFA8" d="M2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM12 2h1v1h-1zM11 3h1v1h-1zM10 4h1v1h-1zM9 5h1v1H9z"/><path fill="#E2342D" d="M6 6h3v1H6zM7 7h1v1H7z"/></svg></span>Pet mail</button>
         <button class="app" data-open="wardrobe"><span class="tile t3"><canvas data-icon="swifty" data-acc="bow-tie"></canvas></span>Wardrobe</button>
-        <button class="app" data-open="modes"><span class="tile t6"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg></span>Modes</button>
+        <button class="app" data-open="modes"><span class="tile t6"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg></span><span id="tile-modes">Modes</span></button>
         <button class="app" data-open="sounds"><span class="tile t1"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>Sounds</button>
-        <button class="app" data-open="breathe"><span class="tile t3"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h6"/></svg><svg class="lock" width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="Premium"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>Breathe</button>
+        <button class="app" data-open="breathe" data-premium><span class="tile t3"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h6"/></svg><svg class="lock" width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="Premium"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>Breathe</button>
         <button class="app" data-open="settings"><span class="tile t4"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span>Settings</button>
         <button class="app" id="act-treat"><span class="tile t5"><i class="dot" style="background:#E8B04B"></i></span>Treats</button>
         <button class="app" id="act-ball"><span class="tile t6"><i class="dot" style="background:#E2342D"></i></span>Play ball</button>
@@ -175,6 +188,7 @@
       <label class="inline">For
         <select id="mode-minutes">
           <option value="0">as long as I like</option>
+          <option value="5">5 minutes</option>
           <option value="15">15 minutes</option>
           <option value="25">25 minutes</option>
           <option value="50">50 minutes</option>
@@ -183,7 +197,7 @@
       </label>
       <label class="check"><input type="checkbox" id="mode-sounds"> Play lofi and rain</label>
       <p class="hint" id="mode-msg" role="status"></p>
-      <p class="hint">Energise and Unwind are coming with ErgoPets Premium.</p>
+      <p class="hint" data-premium>Energise and Unwind are coming with ErgoPets Premium.</p>
     </div>
 
     <div class="view" id="view-breathe" hidden>
@@ -200,7 +214,7 @@
       <p class="hint" id="sound-msg" role="status"></p>
       <div class="sounds" id="sound-list" role="group" aria-label="Sounds"></div>
       <div id="sound-mix"></div>
-      <p class="hint">More sounds are coming with ErgoPets Premium.</p>
+      <p class="hint" data-premium>More sounds are coming with ErgoPets Premium.</p>
     </div>
 
     <div class="view" id="view-settings" hidden>
@@ -221,7 +235,7 @@
           <option value="2">Lots</option>
         </select>
       </label>
-      <p class="hint">Zoomies, piggybacks, visitors in the sky and the odd poop. Never during Focus.</p>
+      <p class="hint" id="events-hint">Zoomies, piggybacks, visitors in the sky and the odd poop. Never during Focus.</p>
       <label class="check"><input type="checkbox" id="set-weather"> Show my local weather in the yard</label>
       <div class="place">
         <label class="inline">My city <input type="text" id="set-place" autocomplete="off" spellcheck="false" placeholder="Type your city" role="combobox" aria-expanded="false" aria-controls="place-list" aria-autocomplete="list"></label>
@@ -236,7 +250,16 @@
           <option value="f">°F</option>
         </select>
       </label>
-      <label class="check"><input type="checkbox" id="set-break"> Pets take a break now and then, so I might too (when I pause after about 50 minutes of work)</label>
+      <div id="break-settings">
+        <label class="check"><input type="checkbox" id="set-break"> Remind me to take a break: a pet stretches when I pause after a long stretch of work</label>
+        <label class="inline">After working for
+          <select id="set-break-every">
+            <option value="25">25 minutes</option>
+            <option value="50">50 minutes</option>
+            <option value="90">90 minutes</option>
+          </select>
+        </label>
+      </div>
       <label class="inline">Scenery
         <select id="set-scene">
           <option value="auto">Follow the clock</option>
@@ -253,7 +276,7 @@
       <p class="hint">ErgoPets only notices <em>that</em> you edited or moved the selection. It never reads, stores or sends your cell values, and it never writes to your workbook. Your modes, breaks and sounds stay on this computer; nobody else can see them.</p>
       <button class="btn danger" id="set-reset">Reset ErgoPets</button>
       <p class="hint" id="reset-msg" role="status"></p>
-      <p class="hint foot">Made by <a href="https://ergoswift.tools" target="_blank" rel="noopener">Ergoswift</a> · free</p>
+      <p class="hint foot"><a href="https://ergoswift.tools/help/ergopets/" target="_blank" rel="noopener">Help</a> · <a href="https://ergoswift.tools/privacy/" target="_blank" rel="noopener">Privacy</a> · Made by <a href="https://ergoswift.tools" target="_blank" rel="noopener">Ergoswift</a> · free</p>
     </div>
   </section>
 

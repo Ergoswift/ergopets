@@ -23,7 +23,7 @@ async function excel(storage) {
   const ctx = await browser.newContext({ viewport: { width: 340, height: 640 } });
   const errors = [];
   await ctx.route('https://fonts.googleapis.com/**', (r) => r.abort());
-  await ctx.route('https://appsforoffice.microsoft.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: MOCK }));
+  await ctx.route('https://officeapis.public.onecdn.static.microsoft/**', (r) => r.fulfill({ contentType: 'text/javascript', body: MOCK }));
   await ctx.route('https://ergopets-weather.d-moriarty.workers.dev/**', (r) => r.abort());
   if (storage) await ctx.addInitScript((s) => { if (!localStorage.getItem('ergopets.v1')) localStorage.setItem('ergopets.v1', s); }, JSON.stringify(storage));
   const workbook = async (ready = true) => {

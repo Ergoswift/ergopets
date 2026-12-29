@@ -31,7 +31,7 @@ export async function open({ office = true, prelude = '', storage = DAY, width =
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await ctx.route('https://fonts.googleapis.com/**', (r) => r.abort());
-  await ctx.route('https://appsforoffice.microsoft.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: office ? `${prelude}\n${MOCK}` : '' }));
+  await ctx.route('https://officeapis.public.onecdn.static.microsoft/**', (r) => r.fulfill({ contentType: 'text/javascript', body: office ? `${prelude}\n${MOCK}` : '' }));
   const relayCalls = [];
   await ctx.route('https://ergopets-weather.d-moriarty.workers.dev/**', (r) => { relayCalls.push(r.request().url()); r.fulfill({ contentType: 'application/json', body: JSON.stringify(relayReply) }); });
   if (storage) {

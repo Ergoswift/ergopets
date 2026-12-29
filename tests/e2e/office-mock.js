@@ -2,6 +2,9 @@
 // every property the add-in touches, so tests can prove that ErgoPets never
 // reads cell values, never loads ranges and never writes to the workbook.
 (function () {
+  // the real Office.js does this to every page that loads it
+  window.history.replaceState = null;
+  window.history.pushState = null;
   const log = [];
   const handlers = { changed: [], selection: [] };
   const watch = (name, obj) => new Proxy(obj, {

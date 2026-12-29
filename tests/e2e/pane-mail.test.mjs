@@ -34,7 +34,7 @@ async function open({ storage = DAY, width = 340, height = 640 } = {}) {
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   page.on('request', (r) => { if (!r.url().startsWith(origin)) asked.push(r.url()); });
   await page.route('https://fonts.googleapis.com/**', (r) => r.abort());
-  await page.route('https://appsforoffice.microsoft.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: MOCK }));
+  await page.route('https://officeapis.public.onecdn.static.microsoft/**', (r) => r.fulfill({ contentType: 'text/javascript', body: MOCK }));
   await page.addInitScript((s) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('ergopets.v1', s); sessionStorage.setItem('seeded', '1'); } }, JSON.stringify(storage));
   await page.goto(base);
   await page.waitForSelector('body[data-ready="true"]');
@@ -91,7 +91,7 @@ test('write a note, hand it to a pet, copy the link, and the pet is out deliveri
   await page.evaluate(() => { window.__ergopets.state.mail.away[0].until = Date.now() - 1; });
   await walk(page);
   assert.ok((await inYard(page)).includes('miso'), 'and back later');
-  assert.deepEqual(asked.filter((u) => !/fonts\.googleapis|appsforoffice/.test(u)), [], 'nothing is sent anywhere');
+  assert.deepEqual(asked.filter((u) => !/fonts\.googleapis|officeapis/.test(u)), [], 'nothing is sent anywhere');
   assert.deepEqual(errors, []);
   await ctx.close();
 });

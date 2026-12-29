@@ -6,6 +6,8 @@
 //   float   - from a browser page: a small window that stays on top of everything.
 // Only the pets' own settings are passed along, never anything from a workbook.
 
+import { STORE } from './channel.js';
+
 const params = new URLSearchParams(location.search);
 /** null in the ordinary pane, otherwise 'window', 'browser' or 'float'. */
 export const POPOUT = ['window', 'browser', 'float'].find((k) => k === params.get('popout')) || null;
@@ -15,7 +17,7 @@ const event = (name) => globalThis.Office?.EventType?.[name] || name[0].toLowerC
 const supports = (set, v) => { try { return !!globalThis.Office.context.requirements.isSetSupported(set, v); } catch { return false; } };
 const parse = (t) => { try { return JSON.parse(t); } catch { return null; } };
 const badgeAddress = () => new URL('badge.html', location.href).href.split(/[?#]/)[0];
-const address = (kind) => { const u = new URL(location.href); u.search = `?popout=${kind}`; u.hash = ''; return u; };
+const address = (kind) => { const u = new URL(location.href); u.search = `?popout=${kind}${STORE ? '&ch=store' : ''}`; u.hash = ''; return u; };
 
 /** Which ways out there are from here. `inOffice`: running inside Excel. */
 export function waysOut(inOffice) {
@@ -90,7 +92,8 @@ export function openInBrowser(luggage) {
 export function unpack() {
   const m = /^#pets=(.+)$/.exec(location.hash);
   if (!m) return null;
-  history.replaceState(null, '', location.pathname + location.search);
+  // Office.js blanks out history.replaceState on the page, so borrow the browser's own
+  History.prototype.replaceState.call(history, null, '', location.pathname + location.search);
   try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(decodeURIComponent(m[1])), (c) => c.charCodeAt(0)))); } catch { return null; }
 }
 

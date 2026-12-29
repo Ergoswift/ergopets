@@ -24,6 +24,7 @@ export const DEFAULT_SETTINGS = {
   reactions: true,        // nap when idle, wake on edits, peek at selections
   sleepAfterMs: 120000,
   breakNudge: false,      // pets take a break now and then; timing is in wellbeing.js
+  breakEvery: 50,         // minutes of work before one
   climbing: true,         // pets explore the walls and perches
   events: 0,              // zoomies, piggybacks, fly-bys...: 0 none, 1 now and then, 2 often
   maxBalls: 1,
@@ -504,7 +505,7 @@ export class Yard {
     if (!rate) { this.nextEvent = Math.max(this.nextEvent, this.now + 8000); return; }
     if (this.now < this.nextEvent) return;
     this.nextEvent = this.now + (40000 + this.rng() * 50000) / rate;
-    const bag = ['flyby', 'flyby', 'flyby', 'zoomies', 'zoomies', 'pile', 'pile', 'want', 'want', 'poop'].filter((t) => t !== this.lastEvent);
+    const bag = ['flyby', 'flyby', 'flyby', 'zoomies', 'zoomies', 'pile', 'pile', 'want', 'want', 'poop'].filter((t) => t !== this.lastEvent && !(t === 'poop' && this.settings.tidy));
     for (let i = 0; i < 6; i++) {
       const type = bag[Math.floor(this.rng() * bag.length)];
       if (this.surprise(type)) { this.lastEvent = type; return; }

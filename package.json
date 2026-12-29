@@ -16,6 +16,7 @@
     "sprites": "python3 tools/export_pets.py",
     "test": "node --test tests/engine/*.test.mjs tests/site-build.test.mjs tests/windows-installer.test.mjs",
     "test:e2e": "node --test tests/e2e/*.test.mjs",
+    "manifest:store": "node tools/build_store.mjs",
     "build": "node tools/build.mjs",
     "build:site": "node tools/build_site.mjs"
   },

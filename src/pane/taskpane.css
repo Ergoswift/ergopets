@@ -243,6 +243,17 @@ body.popout .phone { max-height: calc(100vh - 112px); }
 body.popout .weather-card { top: 54px; }
 body.popout .note { display: none; }
 
+/* ---- Store edition: the welcome shown once ---- */
+.welcome { position: fixed; z-index: 8; left: 12px; right: 12px; bottom: 50px; max-width: 420px; margin: 0 auto; max-height: calc(100vh - 100px); overflow: auto; background: var(--card); border-radius: 28px; padding: 18px 18px 14px; box-shadow: 0 6px 0 var(--shade), 0 18px 40px rgba(20, 20, 40, .2); }
+.welcome[hidden] { display: none; }
+.welcome h1 { margin: 0 0 10px; font: 900 18px/1.25 Nunito, sans-serif; }
+.welcome ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.welcome li { font-weight: 700; font-size: 13px; color: var(--muted); }
+.welcome li strong { display: block; color: var(--ink); font-weight: 900; font-size: 14px; }
+.welcome .hint { margin: 6px 0; }
+.welcome .small { font-size: 12px; margin: 10px 0 0; }
+.welcome-acts { display: grid; gap: 8px; margin-top: 10px; }
+
 /* ---- weather card: whose city, and the credit behind an "i" ---- */
 .w-foot { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--muted); }
 .w-foot > span:first-child { flex: 1; min-width: 0; }
