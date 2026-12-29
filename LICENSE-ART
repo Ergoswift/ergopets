@@ -1,0 +1,35 @@
+ErgoPets artwork licence
+
+Copyright (c) 2026 Daniel Moriarty (Ergoswift)
+
+This file, not the MIT licence in LICENSE, covers the artwork wherever it
+appears: sprite sheets and sources under sprites/, the drawing data in
+src/assets/pets.json, icons, scenery, and images under docs/ and site/.
+
+1. Open artwork
+Except for the items in section 2, the artwork is licensed under the Creative
+Commons Attribution 4.0 International licence (CC BY 4.0), unless a pet.json
+names a different credit or licence for that pet.
+
+Full licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Attribution: "ErgoPets art by Daniel Moriarty (Ergoswift)" plus the artist
+credit in the relevant pet.json.
+
+2. Not open: Swifty and the names
+All rights are reserved in:
+- Swifty, also called Swifty Rick, the red swift who is the Ergoswift mascot:
+  the character, his name, and every drawing, sprite, icon, animation and
+  image of him, including his entries in src/assets/pets.json and
+  sprites/concepts/styles.py, and his part of any picture he shares with
+  other pets.
+- The names and logos "ErgoPets" and "Ergoswift".
+
+Neither the MIT licence nor CC BY 4.0 applies to them. You may:
+- run ErgoPets with Swifty in it, and keep him in a copy you use privately or
+  to prepare a contribution to ErgoPets;
+- share screenshots and recordings of ErgoPets that show him;
+- say truthfully that your work is based on, or works with, ErgoPets.
+
+If you publish your own version or product, take Swifty out and give it a
+different name. For anything else, ask first.

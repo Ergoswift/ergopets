@@ -1,0 +1,10 @@
+{
+  // ergopets.app: dist-site/ served as plain files.
+  "name": "ergopets-site",
+  "build": { "command": "npm run build:site" },
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist-site", "not_found_handling": "404-page" },
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "ergopets.app", "custom_domain": true }]
+}

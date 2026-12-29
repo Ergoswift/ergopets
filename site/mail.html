@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A letter for you · ErgoPets</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Hand-delivered by somebody's pet.">
+  <link rel="icon" type="image/png" href="addin/assets/icons/icon-64.png">
+  <meta property="og:title" content="A letter for you">
+  <meta property="og:description" content="Hand-delivered by somebody's pet.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://ergopets.app/media/mail.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Pixelify+Sans:wght@500;700&display=swap">
+  <link rel="stylesheet" href="mail.css">
+</head>
+<body>
+  <header class="hero" id="hero" data-step="arrive">
+    <div class="land"></div>
+    <nav><a class="px logo" href="./">ErgoPets</a><span class="px where">Pet mail</span></nav>
+    <noscript><p class="soft">This page needs JavaScript to bring your letter in.</p></noscript>
+
+    <section class="top" id="s-arrive" hidden>
+      <h1 class="px" id="arrive-title" tabindex="-1"></h1>
+      <p class="px sub" id="arrive-from"></p>
+      <button class="bubble" id="open" type="button"></button>
+      <p class="soft">The letter is inside your link. ErgoPets never sees it.</p>
+    </section>
+
+    <section class="desk" id="s-open" hidden>
+      <article class="paper" id="letter" tabindex="-1">
+        <div class="stamp"><canvas id="stamp" aria-hidden="true"></canvas><span class="px">1 pat</span><span class="px mark" id="mark"></span></div>
+        <p class="words" id="note"></p>
+        <p class="px from" id="from"></p>
+        <p class="pats" id="pats" hidden></p>
+        <div class="acts"><button class="bubble" id="write" type="button">Write back</button><button class="bubble plain" id="pat" type="button"></button></div>
+      </article>
+    </section>
+
+    <section class="desk" id="s-reply" hidden>
+      <form class="paper" id="reply">
+        <label class="px" for="back" id="reply-title"></label>
+        <textarea id="back" rows="3" maxlength="140" required></textarea>
+        <p class="count" id="left"></p>
+        <div class="me"><label for="me">From</label><input id="me" type="text" maxlength="24" autocomplete="given-name" placeholder="Your name"></div>
+        <div class="acts"><button class="bubble" id="hand" type="submit"></button><button class="bubble plain" id="cancel" type="button">Back</button></div>
+      </form>
+    </section>
+
+    <section class="top" id="s-sent" hidden>
+      <h1 class="px" id="sent-title" tabindex="-1"></h1>
+      <p class="px sub" id="sent-to"></p>
+      <div class="copy"><label class="hush" for="link">Your link</label><input id="link" type="text" readonly><button class="bubble" id="copy" type="button">Copy the link</button></div>
+      <p class="soft" id="copied" role="status" hidden></p>
+    </section>
+
+    <section class="top" id="s-lost" hidden>
+      <h1 class="px" id="lost-title" tabindex="-1">This letter got lost</h1>
+      <p class="px sub">Part of the link is missing. Ask for it again.</p>
+      <a class="bubble" href="./">Meet ErgoPets</a>
+    </section>
+
+    <button class="star" id="star" type="button" hidden><canvas id="pet"></canvas><span class="px hearts" id="hearts" aria-hidden="true"></span></button>
+  </header>
+
+  <section class="get" id="get" hidden>
+    <div><h2 class="px" id="home"></h2><p>ErgoPets are little companions that sit beside your spreadsheet. They nap when you stop and wake when you type. <span id="made"></span></p></div>
+    <div class="acts"><a class="bubble" href="testers">Get ErgoPets, free</a><button class="bubble plain" id="invite" type="button"></button></div>
+    <p class="hint" id="invited" role="status"></p>
+  </section>
+
+  <script type="module" src="mail.js"></script>
+</body>
+</html>
