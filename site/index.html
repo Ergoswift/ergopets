@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ErgoPets: free pixel pets for Excel and Google Sheets</title>
-  <meta name="description" content="Free pixel pets that live beside your spreadsheet in Excel and Google Sheets. They nap when you stop and wake when you type.">
+  <meta name="description" content="Free pixel pets and a focus timer beside your spreadsheet in Excel and Google Sheets. Pat a pet, throw a ball or start a focus session.">
   <link rel="canonical" href="https://ergopets.app/">
   <link rel="icon" type="image/png" href="addin/assets/icons/icon-64.png">
   <meta property="og:title" content="ErgoPets: little companions for big spreadsheets">
@@ -57,7 +57,7 @@
     <section class="demo" id="play">
       <div class="topics">
         <h2>Right beside your spreadsheet</h2>
-        <button type="button" class="topic" data-clip="work" aria-pressed="true"><strong>It notices you working</strong><span>Pets trot over when you move around the sheet, nap, and wake when you type. It never reads what is in your cells.</span><i></i></button>
+        <button type="button" class="topic" data-clip="work" aria-pressed="true"><strong>Pets beside your sheet</strong><span>In Excel, pets react as you move between cells. In Google Sheets, play with them in the sidebar without giving them access to your sheet.</span><i></i></button>
         <button type="button" class="topic" data-clip="play" aria-pressed="false"><strong>Focus, then take a breather</strong><span>Time a focus session, play lofi or rain, and get a quiet reminder to take a break. Throw a ball, give a pat, then back to the numbers.</span><i></i></button>
         <button type="button" class="topic" data-clip="make" aria-pressed="false"><strong>Make your own</strong><span>A dog or cat that looks like yours, beside you all day. Coming with ErgoPets Premium.</span><i></i></button>
       </div>
@@ -70,7 +70,7 @@
     <section class="nap night" id="nap">
       <div class="land"></div>
       <h2 id="nap-title">Shh, nap time</h2>
-      <p>Step away and they doze off. Move a cell and they are up again.</p>
+      <p>They’ve dozed off. Give them a gentle nudge to wake them up.</p>
       <button class="bubble" id="wake" type="button">Wake them up</button>
       <canvas id="sleepers" aria-hidden="true"></canvas>
     </section>
@@ -89,17 +89,20 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="get-modal-title">
       <button type="button" class="modal-close" id="get-modal-close" aria-label="Close">×</button>
       <h2 id="get-modal-title">Get ErgoPets, free</h2>
-      <p class="modal-sub">Pick where you work with spreadsheets.</p>
+      <p class="modal-sub">Try the live demo right now, or pick where you work with spreadsheets.</p>
+      <div class="demo-bar" style="margin-top:0;margin-bottom:16px">
+        <div>
+          <strong>Try ErgoPets right now</strong>
+          <span>No sign-in, no install, no security warnings — the real ErgoPets pet yard running beside a spreadsheet in your browser.</span>
+        </div>
+        <a class="bubble" id="get-demo" href="demo.html">Open live demo</a>
+      </div>
       <div class="choices">
         <div class="choice">
           <strong>Google Sheets</strong>
-          <p>Lives in the Google Sheets sidebar beside your sheet.</p>
+          <p>Lives in the Google Sheets sidebar beside your sheet, with zero access to your spreadsheet data.</p>
           <span class="bubble plain disabled" aria-disabled="true">Coming soon to Marketplace</span>
-          <div class="beta-box">
-            <span class="beta-label">Want to try it now?</span>
-            <a class="bubble" id="get-sheets" href="https://docs.google.com/spreadsheets/d/1faIjCUNxrU1aW0jsNaE0AGkTJkAQctpA9Uve38awf4o/template/preview" target="_blank" rel="noopener">Try the beta</a>
-            <span class="beta-warn"><strong>Heads up (beta):</strong> Because it isn’t verified in the Marketplace yet, Google will show a script warning and an “unverified app” screen (click <em>Advanced → Go to Ergopets</em>). Requires signing into a Google account.</span>
-          </div>
+          <span class="choice-note">In review for the Google Workspace Marketplace — installs straight into any Google Sheet once approved.</span>
         </div>
         <div class="choice">
           <strong>Microsoft Excel</strong>
@@ -107,17 +110,10 @@
           <span class="bubble plain disabled" aria-disabled="true">Coming soon to Marketplace</span>
           <div class="beta-box">
             <span class="beta-label">Want to try it now?</span>
-            <a class="bubble" id="get-excel" href="excel.html">Try the beta</a>
+            <a class="bubble plain" id="get-excel" href="excel.html">Try the Excel beta</a>
             <span class="beta-warn"><strong>Heads up (beta):</strong> Installing manually on Windows may trigger a Windows / antivirus warning because the beta script isn’t signed yet. Step-by-step guide for Windows, Mac and web inside.</span>
           </div>
         </div>
-      </div>
-      <div class="demo-bar">
-        <div>
-          <strong>Just want to try it right now?</strong>
-          <span>No sign-in, no install, no security warnings — try the real ErgoPets pane beside an interactive spreadsheet in your browser.</span>
-        </div>
-        <a class="bubble plain" id="get-demo" href="demo.html">Open live demo</a>
       </div>
     </div>
   </div>
