@@ -1,33 +1,48 @@
-# ErgoPets
+<p align="center">
+  <a href="https://ergopets.app/demo.html"><img src="docs/media/yard.gif" width="100%" alt="ErgoPets — Miso wanders the meadow while Swifty Rick flies by. Open the live demo."></a>
+</p>
 
-Little companions for big spreadsheets. Free, open-source pixel pets that live in Microsoft Excel: they nap when you stop, wake when you type and wear tiny hats. Add your own to the zoo. Never reads your data.
+<h3 align="center">Little companions for big spreadsheets</h3>
 
-> **Try it:** live at [ergopets.app](https://ergopets.app) — free and open source for Excel on Windows, Mac and the web.
+<p align="center">Free pixel pets for Excel and Google Sheets. They wake up when you type, nap when you stop,<br>and never read the contents of your cells.</p>
 
-## Meet the cast
-| Pet | Animal |
-|---|---|
-| Swifty Rick | red swift (the Ergoswift mascot) |
-| Miso | cat |
-| Biscuit | dog |
-| Capy | capybara |
-| Pickle | frog |
+<p align="center">
+  <a href="https://ergopets.app/demo.html"><strong>Play in your browser</strong></a> &nbsp; · &nbsp;
+  <a href="https://ergopets.app/excel.html">Excel beta</a> &nbsp; · &nbsp;
+  <a href="https://ergopets.app/sheets.html">Google Sheets beta</a>
+</p>
 
-## What it does (first version)
-- **Pet yard:** a side pane in Excel (Windows, Mac and web) where your pets live.
-- **Reactions:** pets nap when you're idle, wake when you edit, and now and then peek at the cell you selected. Only event signals are used; cell values are never read, stored or sent.
-- **Play:** pet, treat, throw the ball, nap, or pick a pet up and carry it. Now and then something surprising happens.
-- **Pop out:** pets can move to their own window or float on top of your other work.
-- **Focus:** a timer with a small badge. The light dims and the pets work quietly beside you.
-- **Lofi and rain:** made in the pane, nothing downloaded. Always muted until you press play.
-- **Breaks:** an optional stretch nudge from a pet. Off until you switch it on.
-- **Pet mail:** send a pet to a friend with a note, by link.
-- **Weather:** the yard matches your weather and time of day. Pick your city or leave it to your time zone.
-- **Premium, later:** making your own pet, breathing, more modes and more sounds. They show with a small lock; none of their code is in this version.
-- **Wardrobe:** six small accessories that are free or earned, never bought.
-- **The zoo:** add your own pet by pull request.
+## Meet the pets
 
-## Repository layout
+| <img src="site/media/pets/swifty.png" width="96" alt="Red swift"> | <img src="site/media/pets/miso.png" width="96" alt="Ginger cat"> | <img src="site/media/pets/biscuit.png" width="96" alt="Dog"> | <img src="site/media/pets/capy.png" width="96" alt="Capybara"> | <img src="site/media/pets/frog.png" width="96" alt="Green frog"> |
+| :---: | :---: | :---: | :---: | :---: |
+| **Swifty Rick** | **Miso** | **Biscuit** | **Capy** | **Pickle** |
+
+## A little yard beside your work
+
+<a href="https://ergopets.app/demo.html"><img align="right" width="43%" src="site/media/play.webp" alt="Animated demo of the pet yard beside a spreadsheet"></a>
+
+**Throw a ball.** Pick up a pet, give it a treat or see who comes running. Try on a tiny hat from the wardrobe.
+
+**Settle in.** Start a focus timer to dim the yard. Switch on rain or lo-fi sounds if you like. Everything starts muted.
+
+**Take a break.** Turn on an occasional stretch reminder, or send a friend a pet carrying a note.
+
+**Change the scenery.** Pick a city for local weather or let the yard follow your time zone. Pop the yard out into its own window.
+
+<br clear="both">
+
+### What can the pets see?
+
+The yard reacts to events such as edits and selection changes. It never reads, stores or sends cell values. [Read the privacy policy](https://ergopets.app/privacy.html).
+
+### Add a pet
+
+Start with [Miso’s sprite sheet](sprites/miso/miso.png) and [pet description](sprites/miso/pet.json). The four rows show how Miso idles, walks, celebrates and sleeps. Contributions are welcome by pull request.
+
+## For developers
+
+### Repository layout
 | Folder | What's in it |
 |---|---|
 | `src/engine/` | The pet engine: behaviour, movement, ball and unlocks. No Office or DOM code, so a future Windows companion can reuse it |
@@ -42,7 +57,7 @@ Little companions for big spreadsheets. Free, open-source pixel pets that live i
 | `tests/` | Engine unit tests and Playwright tests with a mocked Office.js |
 | `docs/` | Sideload and uninstall guides |
 
-## Try it in Excel (desktop)
+### Run a local build in Excel
 Needs Node.js 18+ and Excel on Windows or Mac.
 ```
 npm install      # first time only
@@ -52,7 +67,7 @@ npm stop         # when you're done: unloads the add-in and stops the server
 The first `npm start` installs a trusted localhost certificate; say Yes when asked. In Excel, open **Home > Pet yard**.
 For Excel on the web: `npm run start:web -- --document "<link to a workbook in OneDrive/SharePoint>"`.
 
-## Develop
+### Development commands
 ```
 python3 tools/export_pets.py           # art -> src/assets/pets.json and PNG sheets
 npm test                               # engine + build tests
