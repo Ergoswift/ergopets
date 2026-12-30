@@ -91,7 +91,7 @@ test('Get ErgoPets opens a chooser for Google Sheets, Microsoft Excel, and the l
   await ctx.close();
 });
 
-test('interactive browser demo connects to the real ErgoPets pane, updates formulas, peeks and wakes', async () => {
+test('interactive browser demo shows pet portraits, updates treat totals, and connects to the real ErgoPets pane', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1200, height: 740 } });
   const page = await ctx.newPage();
   const errors = [];
@@ -105,20 +105,18 @@ test('interactive browser demo connects to the real ErgoPets pane, updates formu
   await page.frameLocator('#pane').locator('body[data-ready="true"]').waitFor({ timeout: 10000 });
   const pane = page.frames().find((f) => f.url().includes('/addin/pane/sheets.html'));
   assert.equal(await pane.evaluate(() => window.__ergopets.mode), 'sheets');
+  assert.equal(await pane.textContent('#mode-note'), '');
 
-  // Clicking a cell sends select -> pet starts walking to peek with ?
-  await page.click('td[data-cell="C5"]');
-  assert.equal(await page.textContent('#name-box'), 'C5');
-  await pane.waitForFunction(() => window.__ergopets.yard.pets.some((p) => p.emote?.type === '?' || p.plan.some((s) => s.emote === '?')), null, { timeout: 4000 });
+  // All 5 pet portraits render cleanly in the roster
+  assert.equal(await page.locator('.pet-avatar').count(), 5);
+  assert.equal(await page.textContent('#total-treats'), '44');
+  assert.equal(await page.textContent('#total-cost'), '$22.00');
 
-  // Nap pets, then edit B4 from 3 to 10 -> total B9 updates from 16 to 23 and pets wake with !
-  await pane.evaluate(() => window.__ergopets.yard.nap());
-  assert.equal(await page.textContent('td[data-cell="B9"]'), '16');
-  await page.click('td[data-cell="B4"]');
-  await page.fill('#formula-input', '10');
+  // Edit Swifty's treats from 8 to 20 -> totals and KPI cards update live
+  await page.fill('#formula-input', '20');
   await page.press('#formula-input', 'Enter');
-  assert.equal(await page.textContent('td[data-cell="B9"]'), '23');
-  await pane.waitForFunction(() => window.__ergopets.yard.pets.some((p) => p.state !== 'sleep' && p.emote?.type === '!'), null, { timeout: 4000 });
+  assert.equal(await page.textContent('#total-treats'), '56');
+  assert.equal(await page.textContent('#total-cost'), '$28.00');
 
   assert.deepEqual(errors, []);
   await ctx.close();

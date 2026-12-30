@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Live Demo · ErgoPets</title>
-  <meta name="description" content="Try ErgoPets right in your browser beside an interactive spreadsheet — no sign-in or install required.">
+  <meta name="description" content="Try ErgoPets right in your browser beside a playful spreadsheet — no sign-in or install required.">
   <link rel="icon" type="image/png" href="addin/assets/icons/icon-64.png">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Pixelify+Sans:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Pixelify+Sans:wght@500;700&display=swap">
   <link rel="stylesheet" href="demo.css">
 </head>
 <body>
@@ -15,24 +15,79 @@
       <a class="back" href="./">← ErgoPets</a>
       <span class="pill">Live browser demo · no sign-in</span>
     </div>
-    <p class="tip">Click cells to see a pet peek · Type in a cell to wake sleeping pets · Never reads your values</p>
+    <p class="tip">Play with the real ErgoPets sidebar on the right · Edit treat counts in the sheet</p>
     <a class="cta" href="./#get">Get for Sheets / Excel</a>
   </header>
 
   <main class="workspace">
-    <section class="sheet-shell" aria-label="Interactive demo spreadsheet">
+    <section class="sheet-shell" aria-label="ErgoPets Crew spreadsheet">
       <div class="formula-bar">
-        <span class="name-box" id="name-box" aria-label="Selected cell">B4</span>
+        <span class="name-box" id="name-box" aria-label="Selected cell">D2</span>
         <span class="fx" aria-hidden="true">fx</span>
         <input type="text" id="formula-input" aria-label="Cell value" spellcheck="false" autocomplete="off">
-        <span class="signal" id="signal" role="status" aria-live="polite">Ready</span>
       </div>
-      <div class="grid-wrap" id="grid-wrap">
-        <table class="grid" id="grid" role="grid" aria-label="Playground spreadsheet"></table>
+
+      <div class="canvas-scroll">
+        <div class="sheet-card">
+          <div class="sheet-hero">
+            <img class="hero-pet" src="media/pets/swifty.png" alt="Swifty Rick" width="56" height="56">
+            <div>
+              <h1>ErgoPets Crew</h1>
+              <p>Little pixel companions for big spreadsheets · zero access to your cells</p>
+            </div>
+            <div class="hero-badge">
+              <span>SIDEBAR LIVE →</span>
+              <strong>Pat pets · Throw balls · Focus</strong>
+            </div>
+          </div>
+
+          <div class="kpis">
+            <div class="kpi"><span class="kpi-label">The crew</span><strong class="kpi-val" id="kpi-crew">5 pets</strong></div>
+            <div class="kpi"><span class="kpi-label">Treats / week</span><strong class="kpi-val red" id="kpi-treats">44</strong></div>
+            <div class="kpi"><span class="kpi-label">Weekly treat budget</span><strong class="kpi-val green" id="kpi-cost">$22.00</strong></div>
+            <div class="kpi privacy-kpi"><span class="kpi-label">Privacy</span><strong class="kpi-val">UI-only sidebar</strong></div>
+          </div>
+
+          <h2 class="section-title">Meet the Crew &amp; Weekly Treat Budget</h2>
+          <div class="table-wrap">
+            <table class="roster" id="roster" role="grid" aria-label="ErgoPets Crew and Weekly Treat Budget">
+              <thead>
+                <tr>
+                  <th class="col-img">Pet</th>
+                  <th class="col-name">Name</th>
+                  <th class="col-species">Species</th>
+                  <th class="col-treats">Treats / wk</th>
+                  <th class="col-bar">Appetite</th>
+                  <th class="col-cost">Cost ($0.50)</th>
+                  <th class="col-vibe">Personality &amp; Vibe</th>
+                </tr>
+              </thead>
+              <tbody id="roster-body"></tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <td class="center star">★</td>
+                  <td colspan="2"><strong>Weekly Total</strong></td>
+                  <td class="center" data-cell="D7" id="total-treats">44</td>
+                  <td class="center muted">Click any treat count to edit!</td>
+                  <td class="center" data-cell="F7" id="total-cost">$22.00</td>
+                  <td class="muted">Up to 4 pets can hang out in your yard at once</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="tips-grid">
+            <div class="tip-card"><strong>Pat &amp; Carry</strong><span>Click a pet to pat it, or press and hold to lift it up.</span></div>
+            <div class="tip-card"><strong>Ball &amp; Treats</strong><span>Tap the green leaf button at the bottom right of the yard.</span></div>
+            <div class="tip-card"><strong>Focus &amp; Lofi</strong><span>Start a focus timer or play cosy lofi &amp; live-weather rain.</span></div>
+            <div class="tip-card"><strong>Hats &amp; Pet Mail</strong><span>Open PetPhone for outfits, pop-out windows &amp; Pet mail.</span></div>
+          </div>
+        </div>
       </div>
+
       <footer class="sheet-tabs">
-        <span class="tab active">Try ErgoPets</span>
-        <span class="privacy">Only edit &amp; selection signals are sent to the pane — never what you type.</span>
+        <span class="tab active">ErgoPets Crew</span>
+        <span class="privacy">ErgoPets is a UI-only companion — it never reads or changes your spreadsheet.</span>
       </footer>
     </section>
 
