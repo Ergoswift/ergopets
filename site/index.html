@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ErgoPets · little companions for big spreadsheets</title>
-  <meta name="description" content="Free pixel pets that live beside your Excel sheet. They nap when you stop and wake when you type.">
+  <meta name="description" content="Free pixel pets that live beside your spreadsheet in Excel and Google Sheets. They nap when you stop and wake when you type.">
   <link rel="canonical" href="https://ergopets.app/">
   <link rel="icon" type="image/png" href="addin/assets/icons/icon-64.png">
   <meta property="og:title" content="ErgoPets: little companions for big spreadsheets">
-  <meta property="og:description" content="Free pixel pets that live beside your Excel sheet.">
+  <meta property="og:description" content="Free pixel pets that live beside your spreadsheet in Excel and Google Sheets.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ergopets.app/">
   <meta property="og:image" content="https://ergopets.app/media/work.png">
@@ -61,6 +61,28 @@
     <p>ErgoPets is the playful one. We have other tools and features to make spreadsheets more comfortable.</p>
     <p><a href="https://ergoswift.tools" target="_blank" rel="noopener">See what else at ergoswift.tools</a></p>
   </footer>
+
+  <div class="modal-backdrop" id="get-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="get-modal-title">
+      <button type="button" class="modal-close" id="get-modal-close" aria-label="Close">×</button>
+      <h2 id="get-modal-title">Get ErgoPets, free</h2>
+      <p class="modal-sub">Pick where you work with spreadsheets.</p>
+      <div class="choices">
+        <div class="choice">
+          <strong>Google Sheets</strong>
+          <p>Try the live demo workbook right now — makes a private copy in your Google Drive with ErgoPets built in.</p>
+          <a class="bubble" id="get-sheets" href="https://docs.google.com/spreadsheets/d/1faIjCUNxrU1aW0jsNaE0AGkTJkAQctpA9Uve38awf4o/copy" target="_blank" rel="noopener">Try Google Sheets demo</a>
+          <span class="choice-note">Google Workspace Marketplace add-on coming soon.</span>
+        </div>
+        <div class="choice">
+          <strong>Microsoft Excel</strong>
+          <p>Windows, Mac and Excel on the web — right in the side pane beside your workbook.</p>
+          <span class="bubble plain disabled" id="get-excel" aria-disabled="true">Microsoft Marketplace · coming soon</span>
+          <span class="choice-note">Submitted for review — available directly inside Excel soon.</span>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script type="module" src="site.js"></script>
 </body>

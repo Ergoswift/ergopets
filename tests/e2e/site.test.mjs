@@ -74,6 +74,19 @@ test('clicking a pet pats it, and the ball button throws a ball', async () => {
   await ctx.close();
 });
 
+test('Get ErgoPets opens a chooser for Google Sheets and Microsoft Excel', async () => {
+  const { page, ctx, errors } = await open();
+  assert.equal(await page.isHidden('#get-modal'), true);
+  await page.click('#get');
+  assert.equal(await page.isVisible('#get-modal'), true);
+  assert.match(await page.getAttribute('#get-sheets', 'href'), /^https:\/\/docs\.google\.com\/spreadsheets\/d\/[^/]+\/copy$/);
+  assert.match(await page.textContent('#get-modal'), /Google Sheets[\s\S]*Microsoft Excel/);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isHidden('#get-modal'), true);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('clips switch, and the night scene wakes', async () => {
   const { page, ctx, errors } = await open();
   await page.click('[data-clip="make"]');
