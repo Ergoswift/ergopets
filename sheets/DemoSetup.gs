@@ -218,24 +218,8 @@ function setupDemoSheet() {
       .setBorder(true, true, true, true, false, false, '#E6D096', SpreadsheetApp.BorderStyle.SOLID);
   }
 
-  // ------------------------------------------------------------------ Embedded Bar Chart
-  var chart = sheet.newChart()
-    .setChartType(Charts.ChartType.BAR)
-    .addRange(sheet.getRange('C9:C14'))
-    .addRange(sheet.getRange('E9:E14'))
-    .setPosition(20, 2, 0, 6)
-    .setOption('title', 'Weekly Treats by Pet')
-    .setOption('titleTextStyle', { color: '#2B1B1E', fontName: 'Nunito', fontSize: 13, bold: true })
-    .setOption('legend', { position: 'none' })
-    .setOption('colors', ['#C42620'])
-    .setOption('backgroundColor', '#FFFFFF')
-    .setOption('chartArea', { left: 110, top: 44, width: '74%', height: '68%' })
-    .setOption('hAxis', { minValue: 0, gridlines: { color: '#EFEBF5' }, textStyle: { color: '#5A4D53', fontName: 'Nunito' } })
-    .setOption('vAxis', { textStyle: { color: '#2B1B1E', fontName: 'Nunito', bold: true } })
-    .setOption('width', 746)
-    .setOption('height', 230)
-    .build();
-  sheet.insertChart(chart);
-
+  // Note: avoid floating overlay charts because Google's /template/preview renderer
+  // pins overlay charts to the top of the page over the header. The inline SPARKLINE
+  // bars in column F provide the visual chart cleanly inside the grid.
   sheet.setActiveRange(sheet.getRange('E10'));
 }
