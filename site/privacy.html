@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy · ErgoPets</title>
+<link rel="canonical" href="https://ergopets.app/privacy">
+<link rel="stylesheet" href="/legal.css">
+</head><body>
+<header><a href="/"><img src="/addin/assets/icons/icon-64.png" width="40" height="40" alt="">ErgoPets</a><span>by Ergoswift</span></header>
+<main><h1>Privacy policy</h1>
+<small>Effective 30 December 2026</small>
+
+<p>Ergoswift provides ErgoPets. This policy covers ergopets.app, the browser demo and our spreadsheet companions. Your pets can react to activity without reading cell values or formulas.</p>
+<h2>Google Sheets</h2>
+<p>ErgoPets asks for access to the current spreadsheet and permission to display web content in a sidebar. Google Apps Script handles edit events and records when an edit happens. Our code ignores the previous and new cell values. The Marketplace add-on does not write to your spreadsheet.</p>
+<p>While the sidebar is active, the add-on checks the selected range's row, column, size and numeric sheet identifier. It compares a session-specific fingerprint to detect movement. The workbook demo instead uses selection event timestamps. Google's per-user cache holds the timestamps or fingerprints for up to two minutes after each update.</p>
+<p>The hosted pet pane and any connected pop-out receive activity signals to wake pets or make them peek. They do not receive the range coordinates, sheet identifier, fingerprint or spreadsheet contents. We do not sell Google user data, use it for advertising or train AI models with it. Our use and transfer of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including its Limited Use requirements.</p>
+<h2>On your device</h2>
+<p>Excel can supply a selection address and edit notifications to the local pane. The browser demo uses simulated activity. Pets, preferences, focus settings and cached weather can persist in browser or add-in storage until you clear it. Clearing site data can erase your saved pets.</p>
+<h2>Weather and shared letters</h2>
+<p>Weather starts on using a city inferred from your time zone. You can choose another city, switch weather off in Settings or grant location permission. For device location, the app rounds coordinates to one decimal place before requesting a forecast. Our Cloudflare relay sends rounded coordinates to MET Norway and can cache forecasts. No spreadsheet data accompanies weather requests.</p>
+<p>Pet mail encodes the letter in a link. Anyone with the link can read it. Share only what you intend the recipient to see and avoid sensitive information.</p>
+<h2>Hosting and support</h2>
+<p>We use HTTPS. Cloudflare serves the site and Google hosts Apps Script and supplies fonts on some pages. Providers may process network details such as IP addresses, browser information and request times to deliver and secure these services. Processing may occur outside Australia. Provider logs follow their own retention policies.</p>
+<p>If you email us, we use your address and message to respond and keep correspondence as needed for support and legal obligations. Please avoid sending spreadsheet contents. Contact us to request access, correction or deletion of information we hold or to raise a privacy concern.</p>
+<h2>Stop access</h2>
+<p>Close the sidebar to stop selection checks. Uninstall the add-on through Extensions in Sheets and revoke its access in <a href="https://myaccount.google.com/connections">Google Account connections</a>. For a copied demo, remove the bound script or delete your copy. Clear browser storage separately to remove local preferences.</p>
+<h2>Questions and updates</h2>
+<p>Contact Ergoswift in Australia at <a href="mailto:daniel@ergoswift.tools">daniel@ergoswift.tools</a>. We publish changes here with a new effective date.</p>
+</main>
+<footer><a href="/">ErgoPets</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of service</a></footer>
+</body></html>
