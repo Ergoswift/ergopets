@@ -50,6 +50,7 @@ h1 { margin: 0; font-size: clamp(64px, 11vw, 128px); line-height: 1; color: #fff
 
 footer { padding: 48px 24px 130px; text-align: center; background: #7CC46B; border-top: 4px solid var(--ink); }
 footer p { margin: 8px 0 0; font-size: 18px; font-weight: 700; }
+footer .coffee { display:inline-flex;align-items:center;gap:6px;background:#ffdd00;color:#000;border:1px solid #151515;border-radius:9px;padding:9px 14px;font:700 15px/1.35 system-ui,sans-serif;text-decoration:none;white-space:nowrap; margin-top:8px; }
 footer .made { font-size: 30px; }
 
 @media (max-width: 700px) { .demo, footer { padding-right: 52px; padding-left: 24px; } h2 { font-size: 36px; } .tag { font-size: 22px; } }

@@ -71,3 +71,7 @@ See [docs/SIDELOAD.md](docs/SIDELOAD.md) to try it in Excel, [docs/GOOGLE_SHEETS
 Copyright (c) 2026 Daniel Moriarty (Ergoswift).
 
 ErgoPets is made by [Ergoswift](https://ergoswift.tools).
+
+## Support Daniel’s work
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/danielmoriarty)
