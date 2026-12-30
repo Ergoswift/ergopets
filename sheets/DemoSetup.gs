@@ -32,8 +32,8 @@ function setupDemoSheet() {
   // Soft lavender-cream canvas background
   sheet.getRange(1, 1, 32, 10).setBackground('#F7F4FB').setFontFamily('Nunito').setFontColor('#2B1B1E');
 
-  // Column widths: A margin | B pet img | C name | D species | E treats | F treat bar | G weekly cost | H vibe | I margin
-  var widths = [24, 78, 126, 102, 92, 130, 104, 248, 24, 24];
+  // Column widths sized to fit cleanly beside the open ErgoPets sidebar (~762 px total)
+  var widths = [16, 66, 110, 86, 80, 100, 84, 220, 16, 16];
   for (var i = 0; i < widths.length; i++) {
     sheet.setColumnWidth(i + 1, widths[i]);
   }
@@ -232,8 +232,8 @@ function setupDemoSheet() {
     .setOption('chartArea', { left: 110, top: 44, width: '74%', height: '68%' })
     .setOption('hAxis', { minValue: 0, gridlines: { color: '#EFEBF5' }, textStyle: { color: '#5A4D53', fontName: 'Nunito' } })
     .setOption('vAxis', { textStyle: { color: '#2B1B1E', fontName: 'Nunito', bold: true } })
-    .setOption('width', 880)
-    .setOption('height', 240)
+    .setOption('width', 746)
+    .setOption('height', 230)
     .build();
   sheet.insertChart(chart);
 
