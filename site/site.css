@@ -78,7 +78,7 @@ footer .made { font-size: 30px; }
 .choice { display: flex; flex-direction: column; gap: 10px; padding: 18px; background: #fff; border: 3px solid var(--ink); border-radius: 14px; }
 .choice strong { font-family: var(--pf); font-size: 24px; }
 .choice p { margin: 0; font-size: 15px; line-height: 1.45; flex: 1; }
-.choice .bubble { justify-content: center; min-height: 46px; padding: 0 18px; font-size: 18px; text-align: center; }
+.choice .bubble { justify-content: center; min-height: 46px; padding: 10px 16px 14px; font-size: 17px; line-height: 1.2; text-align: center; }
 .bubble.disabled { opacity: .7; cursor: default; transform: none; }
 .beta-box { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; padding-top: 12px; border-top: 2px dashed #DDD2E4; }
 .beta-label { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #6B5F66; }
