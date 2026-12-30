@@ -74,17 +74,52 @@ test('clicking a pet pats it, and the ball button throws a ball', async () => {
   await ctx.close();
 });
 
-test('Get ErgoPets opens a chooser for Google Sheets and Microsoft Excel', async () => {
+test('Get ErgoPets opens a chooser for Google Sheets, Microsoft Excel, and the live browser demo', async () => {
   const { page, ctx, errors } = await open();
   assert.equal(await page.isHidden('#get-modal'), true);
   await page.click('#get');
   assert.equal(await page.isVisible('#get-modal'), true);
-  assert.match(await page.getAttribute('#get-sheets', 'href'), /^https:\/\/docs\.google\.com\/spreadsheets\/d\/[^/]+\/copy$/);
+  assert.match(await page.getAttribute('#get-sheets', 'href'), /^https:\/\/docs\.google\.com\/spreadsheets\/d\/[^/]+\/template\/preview$/);
   assert.equal(await page.getAttribute('#get-excel', 'href'), 'excel.html');
+  assert.equal(await page.getAttribute('#get-demo', 'href'), 'demo.html');
   assert.equal(await page.locator('#get-modal .bubble.disabled').count(), 2);
+  assert.equal(await page.locator('#get-modal .beta-warn').count(), 2);
   assert.match(await page.textContent('#get-modal'), /Google Sheets[\s\S]*Microsoft Excel/);
   await page.keyboard.press('Escape');
   assert.equal(await page.isHidden('#get-modal'), true);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('interactive browser demo connects to the real ErgoPets pane, updates formulas, peeks and wakes', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1200, height: 740 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('response', (r) => { if (r.url().startsWith('http://127.0.0.1') && r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
+  await ctx.route('https://fonts.googleapis.com/**', (r) => r.abort());
+  await ctx.route('https://ergopets-weather.d-moriarty.workers.dev/**', (r) => r.abort());
+
+  await page.goto(base.replace('/index.html', '/demo.html'));
+  await page.waitForSelector('body[data-ready="true"]');
+  await page.frameLocator('#pane').locator('body[data-ready="true"]').waitFor({ timeout: 10000 });
+  const pane = page.frames().find((f) => f.url().includes('/addin/pane/sheets.html'));
+  assert.equal(await pane.evaluate(() => window.__ergopets.mode), 'sheets');
+
+  // Clicking a cell sends select -> pet starts walking to peek with ?
+  await page.click('td[data-cell="C5"]');
+  assert.equal(await page.textContent('#name-box'), 'C5');
+  await pane.waitForFunction(() => window.__ergopets.yard.pets.some((p) => p.emote?.type === '?' || p.plan.some((s) => s.emote === '?')), null, { timeout: 4000 });
+
+  // Nap pets, then edit B4 from 3 to 10 -> total B9 updates from 16 to 23 and pets wake with !
+  await pane.evaluate(() => window.__ergopets.yard.nap());
+  assert.equal(await page.textContent('td[data-cell="B9"]'), '16');
+  await page.click('td[data-cell="B4"]');
+  await page.fill('#formula-input', '10');
+  await page.press('#formula-input', 'Enter');
+  assert.equal(await page.textContent('td[data-cell="B9"]'), '23');
+  await pane.waitForFunction(() => window.__ergopets.yard.pets.some((p) => p.state !== 'sleep' && p.emote?.type === '!'), null, { timeout: 4000 });
+
   assert.deepEqual(errors, []);
   await ctx.close();
 });

@@ -169,15 +169,13 @@ const critters = still ? null : startCritters({ data, bank, scale });
 
 // Choose between Google Sheets and Microsoft Excel.
 const modal = $('get-modal');
+const openModal = () => { modal.hidden = false; $('get-demo').focus(); };
 const closeModal = () => { modal.hidden = true; $('get').focus(); };
-$('get').addEventListener('click', (e) => {
-  e.preventDefault();
-  modal.hidden = false;
-  $('get-sheets').focus();
-});
+$('get').addEventListener('click', (e) => { e.preventDefault(); openModal(); });
 $('get-modal-close').addEventListener('click', closeModal);
 modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+if (location.hash === '#get') openModal();
 
 // ------------------------------------------------------------------ run
 function resize() {
