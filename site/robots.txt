@@ -1,2 +1,4 @@
 User-agent: *
 Disallow: /addin/
+
+Sitemap: https://ergopets.app/sitemap.xml

@@ -47,3 +47,13 @@ test('the tester page stays out of search and nothing links to it', () => {
   assert.match(fs.readFileSync(path.join(out, 'testers.html'), 'utf8'), /noindex/);
   assert.doesNotMatch(fs.readFileSync(path.join(out, 'index.html'), 'utf8'), /testers/);
 });
+
+test('search engines get a sitemap of every public page, and each page names its own address', () => {
+  const listed = [...fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8').matchAll(/<loc>https:\/\/ergopets\.app\/([^<]*)<\/loc>/g)].map((m) => m[1]);
+  const pages = fs.readdirSync(out).filter((f) => f.endsWith('.html') && !f.startsWith('google') && !/name="robots" content="noindex/.test(fs.readFileSync(path.join(out, f), 'utf8')));
+  assert.deepEqual(listed.sort(), pages.map((f) => f.replace(/\.html$/, '').replace(/^index$/, '')).sort());
+  for (const p of listed) assert.ok(fs.readFileSync(path.join(out, `${p || 'index'}.html`), 'utf8').includes(`rel="canonical" href="https://ergopets.app/${p}"`), p);
+  assert.match(fs.readFileSync(path.join(out, 'robots.txt'), 'utf8'), /^Sitemap: https:\/\/ergopets\.app\/sitemap\.xml/m);
+  const [, ld] = fs.readFileSync(path.join(out, 'index.html'), 'utf8').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.equal(JSON.parse(ld)['@graph'].length, 3);
+});
