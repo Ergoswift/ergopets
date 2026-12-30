@@ -11,9 +11,8 @@
 
 <p>Ergoswift provides ErgoPets. This policy covers ergopets.app, the browser demo and our spreadsheet companions. Your pets can react to activity without reading cell values or formulas.</p>
 <h2>Google Sheets</h2>
-<p>ErgoPets asks for access to the current spreadsheet and permission to display web content in a sidebar. Google Apps Script handles edit events and records when an edit happens. Our code ignores the previous and new cell values. The Marketplace add-on does not write to your spreadsheet.</p>
-<p>While the sidebar is active, the add-on checks the selected range's row, column, size and numeric sheet identifier. It compares a session-specific fingerprint to detect movement. The workbook demo instead uses selection event timestamps. Google's per-user cache holds the timestamps or fingerprints for up to two minutes after each update.</p>
-<p>The hosted pet pane and any connected pop-out receive activity signals to wake pets or make them peek. They do not receive the range coordinates, sheet identifier, fingerprint or spreadsheet contents. We do not sell Google user data, use it for advertising or train AI models with it. Our use and transfer of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including its Limited Use requirements.</p>
+<p>ErgoPets for Google Sheets requests only permission to display web content in a sidebar (<code>script.container.ui</code>). It does not request spreadsheet access and cannot read or modify your cells, formulas, selection, edits, or sheet names.</p>
+<p>We do not sell Google user data, use it for advertising, or train AI models with it. Our use and transfer of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including its Limited Use requirements.</p>
 <h2>On your device</h2>
 <p>Excel can supply a selection address and edit notifications to the local pane. The browser demo uses simulated activity. Pets, preferences, focus settings and cached weather can persist in browser or add-in storage until you clear it. Clearing site data can erase your saved pets.</p>
 <h2>Weather and shared letters</h2>
@@ -23,7 +22,7 @@
 <p>We use HTTPS. Cloudflare serves the site and Google hosts Apps Script and supplies fonts on some pages. Providers may process network details such as IP addresses, browser information and request times to deliver and secure these services. Processing may occur outside Australia. Provider logs follow their own retention policies.</p>
 <p>If you email us, we use your address and message to respond and keep correspondence as needed for support and legal obligations. Please avoid sending spreadsheet contents. Contact us to request access, correction or deletion of information we hold or to raise a privacy concern.</p>
 <h2>Stop access</h2>
-<p>Close the sidebar to stop selection checks. Uninstall the add-on through Extensions in Sheets and revoke its access in <a href="https://myaccount.google.com/connections">Google Account connections</a>. For a copied demo, remove the bound script or delete your copy. Clear browser storage separately to remove local preferences.</p>
+<p>Close the sidebar whenever you like. Uninstall the add-on through Extensions in Sheets and revoke its access in <a href="https://myaccount.google.com/connections">Google Account connections</a>. For a copied demo, remove the bound script or delete your copy. Clear browser storage separately to remove local preferences.</p>
 <h2>Questions and updates</h2>
 <p>Contact Ergoswift in Australia at <a href="mailto:daniel@ergoswift.tools">daniel@ergoswift.tools</a>. We publish changes here with a new effective date.</p>
 </main>

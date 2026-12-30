@@ -1,6 +1,6 @@
 // Build deployable Google Apps Script packages for Google Sheets into dist-sheets/:
-//   dist-sheets/demo/   - container-bound demo workbook (top-level ErgoPets menu + DemoSetup.gs)
-//   dist-sheets/addon/  - Google Workspace Marketplace Editor Add-on (Extensions menu, Store edition, no cell-writing helper)
+//   dist-sheets/demo/   - container-bound demo workbook (top-level ErgoPets menu, UI-only scope)
+//   dist-sheets/addon/  - Google Workspace Marketplace Editor Add-on (Extensions menu, Store edition, UI-only scope)
 //
 // Usage:
 //   node tools/build_sheets.mjs [https://ergopets.app/addin]
@@ -33,7 +33,6 @@ export function buildSheets(base = DEFAULT_BASE, out = path.join(ROOT, 'dist-she
   const code = fs.readFileSync(path.join(SHEETS_SRC, 'Code.gs'), 'utf8');
   const sidebar = fs.readFileSync(path.join(SHEETS_SRC, 'Sidebar.html'), 'utf8');
   const manifest = fs.readFileSync(path.join(SHEETS_SRC, 'appsscript.json'), 'utf8');
-  const demoSetup = fs.readFileSync(path.join(SHEETS_SRC, 'DemoSetup.gs'), 'utf8');
 
   fs.rmSync(out, { recursive: true, force: true });
 
@@ -41,7 +40,6 @@ export function buildSheets(base = DEFAULT_BASE, out = path.join(ROOT, 'dist-she
   fs.mkdirSync(demoDir, { recursive: true });
   fs.writeFileSync(path.join(demoDir, 'appsscript.json'), manifest);
   fs.writeFileSync(path.join(demoDir, 'Sidebar.html'), sidebar);
-  fs.writeFileSync(path.join(demoDir, 'DemoSetup.gs'), demoSetup);
   fs.writeFileSync(path.join(demoDir, 'Code.gs'), renderCode(code, {
     paneUrl: `${base}/pane/sheets.html`,
     paneOrigin: origin,

@@ -1,11 +1,10 @@
-// End-to-end tests of ErgoPets in Google Sheets: real Sidebar.html + real Code.gs + built pane/sheets.html.
+// End-to-end tests of ErgoPets in Google Sheets: real Sidebar.html + built pane/sheets.html.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import vm from 'node:vm';
 import { chromium } from 'playwright-core';
 import { build } from '../../tools/build.mjs';
 import { DAY, RELAY_RAIN } from './pane-helpers.mjs';
@@ -15,24 +14,6 @@ const CHROME = process.env.CHROME_PATH || (process.platform === 'win32' ? 'C:/Pr
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.xml': 'application/xml', '.webp': 'image/webp' };
 
 let dist, server, browser, origin;
-
-/** Run the real sheets/Code.gs against an in-memory CacheService. */
-function makeGasBackend() {
-  const store = new Map();
-  const cache = {
-    put(k, v) { store.set(k, String(v)); },
-    getAll(keys) { const o = {}; for (const k of keys) if (store.has(k)) o[k] = store.get(k); return o; },
-  };
-  const ctx = {
-    Date, Number, String,
-    ScriptApp: { AuthMode: { NONE: 'NONE', LIMITED: 'LIMITED', FULL: 'FULL' } },
-    CacheService: { getUserCache: () => cache, getDocumentCache: () => cache },
-  };
-  vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(ROOT, 'sheets', 'Code.gs'), 'utf8'), ctx);
-  return ctx;
-}
-
 const sidebarTpl = fs.readFileSync(path.join(ROOT, 'sheets', 'Sidebar.html'), 'utf8');
 
 test.before(async () => {
@@ -45,24 +26,7 @@ test.before(async () => {
       const query = u.searchParams.get('store') ? '?ch=store' : '';
       const html = sidebarTpl
         .replace('<?= paneOrigin ?>', origin)
-        .replace('<?= initEdit ?>', '0')
-        .replace('<?= initSelect ?>', '0')
-        .replace('<?= paneUrl ?>', `${origin}/pane/sheets.html${query}`)
-        .replace('<head>', `<head><script>
-          window.google = {
-            script: {
-              run: {
-                withSuccessHandler(ok) {
-                  return {
-                    withFailureHandler() {
-                      return { pollSignal() { window.__pollSignal().then(ok); } };
-                    },
-                  };
-                },
-              },
-            },
-          };
-        </script>`);
+        .replace('<?= paneUrl ?>', `${origin}/pane/sheets.html${query}`);
       res.writeHead(200, { 'Content-Type': 'text/html' });
       res.end(html);
       return;
@@ -85,7 +49,6 @@ test.after(async () => {
 });
 
 async function openSidebar({ store = false, storage = DAY } = {}) {
-  const gas = makeGasBackend();
   const ctx = await browser.newContext({ viewport: { width: 320, height: 640 } });
   const page = await ctx.newPage();
   const errors = [];
@@ -95,7 +58,6 @@ async function openSidebar({ store = false, storage = DAY } = {}) {
   await ctx.route('https://fonts.googleapis.com/**', (r) => r.abort());
   await ctx.route('https://officeapis.public.onecdn.static.microsoft/**', (r) => { officeRequests.push(r.request().url()); r.abort(); });
   await ctx.route('https://ergopets-weather.d-moriarty.workers.dev/**', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(RELAY_RAIN) }));
-  await page.exposeFunction('__pollSignal', () => gas.pollSignal());
   if (storage) {
     await page.addInitScript((s) => {
       if (!sessionStorage.getItem('seeded')) { localStorage.setItem('ergopets.v1', s); sessionStorage.setItem('seeded', '1'); }
@@ -105,39 +67,25 @@ async function openSidebar({ store = false, storage = DAY } = {}) {
   const frame = page.frameLocator('#pane');
   await frame.locator('body[data-ready="true"]').waitFor({ timeout: 10000 });
   const pane = page.frames().find((f) => f.url().includes('/pane/sheets.html'));
-  return { page, ctx, pane, gas, errors, officeRequests };
+  return { page, ctx, pane, errors, officeRequests };
 }
 
-test('Sheets sidebar connects without Office.js, reacts to selection peeks and wakes on edits', async () => {
-  const { ctx, pane, gas, errors, officeRequests } = await openSidebar();
+test('Sheets sidebar connects without Office.js and runs with zero grid polling or errors', async () => {
+  const { ctx, pane, errors, officeRequests } = await openSidebar();
   assert.deepEqual(officeRequests, [], 'Google Sheets pane never requests office.js');
   assert.equal(await pane.evaluate(() => window.__ergopets.mode), 'sheets');
   assert.equal(await pane.textContent('#mode-note'), '');
 
-  // Selection change in Code.gs -> Sidebar polls -> a pet starts walking to peek with ?
-  gas.onSelectionChange({ authMode: 'LIMITED' });
-  await pane.waitForFunction(
-    () => window.__ergopets.yard.pets.some((p) => p.emote === '?' || p.plan.some((s) => s.emote === '?')),
-    null,
-    { timeout: 6000 },
-  );
-
-  // Nap all pets, then fire an edit in Code.gs -> pets wake up with !
-  await pane.evaluate(() => window.__ergopets.yard.nap());
-  assert.ok(await pane.evaluate(() => window.__ergopets.yard.pets.every((p) => p.state === 'sleep')));
-  gas.onEdit({ authMode: 'LIMITED' });
-  await pane.waitForFunction(
-    () => window.__ergopets.yard.pets.some((p) => p.state !== 'sleep' && p.emote?.type === '!'),
-    null,
-    { timeout: 6000 },
-  );
-
+  // Throwing a ball and petting work cleanly in the UI-only sidebar.
+  await pane.click('#leaf');
+  await pane.click('#bar-ball');
+  assert.ok(await pane.evaluate(() => window.__ergopets.yard.balls.length > 0));
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
-test('Sheets pop-out offers window and browser (not iframe PiP) and forwards live edits to the popped-out window', async () => {
-  const { page, ctx, pane, gas, errors } = await openSidebar();
+test('Sheets pop-out offers window and browser (not iframe PiP) and connects back to Google Sheets', async () => {
+  const { page, ctx, pane, errors } = await openSidebar();
   await pane.click('#leaf');
   await pane.focus('#dock-pop');
   await page.keyboard.press('ArrowDown');
@@ -150,16 +98,6 @@ test('Sheets pop-out offers window and browser (not iframe PiP) and forwards liv
   assert.match(popup.url(), /\/pane\/sheets\.html\?popout=window$/);
   await popup.click('#leaf');
   assert.equal(await popup.getAttribute('#dock-pop', 'aria-label'), 'Take the pets back to Google Sheets');
-
-  await popup.evaluate(() => window.__ergopets.yard.nap());
-  // Return focus to the Google Sheets tab (in real use, editing happens there while the popup floats beside it).
-  await page.bringToFront();
-  gas.onEdit({ authMode: 'LIMITED' });
-  await popup.waitForFunction(
-    () => window.__ergopets.yard.pets.some((p) => p.state !== 'sleep' && p.emote?.type === '!'),
-    null,
-    { timeout: 6000 },
-  );
 
   assert.deepEqual(errors, []);
   await ctx.close();

@@ -1,4 +1,4 @@
-// Unit tests for Google Sheets host adapter, Apps Script triggers/privacy, and build outputs.
+// Unit tests for Google Sheets host adapter, UI-only Apps Script shell, and build outputs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,16 +12,6 @@ import { buildSheets } from '../../tools/build_sheets.mjs';
 const ROOT = path.join(import.meta.dirname, '..', '..');
 
 function runGas(codePath) {
-  const store = new Map();
-  const cache = {
-    put(k, v) { store.set(k, String(v)); },
-    get(k) { return store.has(k) ? store.get(k) : null; },
-    getAll(keys) {
-      const out = {};
-      for (const k of keys) if (store.has(k)) out[k] = store.get(k);
-      return out;
-    },
-  };
   const menus = [];
   const sidebars = [];
   const mkMenu = (kind, name) => {
@@ -33,11 +23,6 @@ function runGas(codePath) {
     return m;
   };
   const sandbox = {
-    Date,
-    Number,
-    String,
-    ScriptApp: { AuthMode: { NONE: 'NONE', LIMITED: 'LIMITED', FULL: 'FULL' } },
-    CacheService: { getUserCache: () => cache, getDocumentCache: () => cache },
     HtmlService: {
       createTemplateFromFile(name) {
         const tpl = {
@@ -62,7 +47,7 @@ function runGas(codePath) {
   };
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(codePath, 'utf8'), sandbox);
-  return { sandbox, menus, sidebars, store };
+  return { sandbox, menus, sidebars };
 }
 
 test('isAllowedSheetsOrigin allows Apps Script and same-origin, rejects others', () => {
@@ -81,7 +66,7 @@ test('connectSheets falls back to browser mode when not in a parent iframe', asy
   assert.deepEqual(await connectSheets({ win }), { mode: 'browser' });
 });
 
-test('connectSheets handshakes with Apps Script parent, ignores foreign origins, and forwards signals', async () => {
+test('connectSheets handshakes with Apps Script parent, ignores foreign origins, and supports demo signals', async () => {
   const listeners = [];
   const posted = [];
   const parent = { postMessage: (data, target) => posted.push({ data, target }) };
@@ -95,7 +80,6 @@ test('connectSheets handshakes with Apps Script parent, ignores foreign origins,
   assert.deepEqual(posted, [{ data: { source: PANE_SOURCE, type: 'ready' }, target: '*' }]);
 
   const send = (e) => listeners.forEach((fn) => fn(e));
-  // Ignored: wrong origin and wrong source
   send({ source: parent, origin: 'https://evil.test', data: { source: SHEETS_SOURCE, type: 'edit' } });
   send({ source: {}, origin: 'https://n-1-script.googleusercontent.com', data: { source: SHEETS_SOURCE, type: 'edit' } });
   assert.equal(edits, 0);
@@ -118,9 +102,16 @@ test('connectSheets degrades cleanly when parent does not reply', async () => {
   assert.deepEqual(await connectSheets({ timeoutMs: 25, win }), { mode: 'sheets-no-events' });
 });
 
-test('Code.gs records edit and selection timestamps without ever touching cell data', () => {
-  const { sandbox, menus, sidebars } = runGas(path.join(ROOT, 'sheets', 'Code.gs'));
-  sandbox.onInstall({ authMode: 'LIMITED' });
+test('Code.gs and Sidebar.html are UI-only with zero spreadsheet access or polling', () => {
+  const codePath = path.join(ROOT, 'sheets', 'Code.gs');
+  const code = fs.readFileSync(codePath, 'utf8');
+  const sidebar = fs.readFileSync(path.join(ROOT, 'sheets', 'Sidebar.html'), 'utf8');
+
+  assert.doesNotMatch(code, /\b(onEdit|onSelectionChange|pollSignal|getActiveRange|getActiveSpreadsheet|CacheService)\b/);
+  assert.doesNotMatch(sidebar, /google\.script\.run|pollSignal/);
+
+  const { sandbox, menus, sidebars } = runGas(codePath);
+  sandbox.onInstall({});
   assert.deepEqual(menus, [{ kind: 'custom', name: 'ErgoPets', items: [['Open Pet yard', 'openPetYard']] }]);
 
   sandbox.openPetYard();
@@ -128,61 +119,31 @@ test('Code.gs records edit and selection timestamps without ever touching cell d
   assert.equal(sidebars[0].title, 'ErgoPets');
   assert.equal(sidebars[0].tpl.paneUrl, 'https://ergopets.app/addin/pane/sheets.html');
   assert.equal(sidebars[0].tpl.paneOrigin, 'https://ergopets.app');
-
-  // Guard traps ensure the triggers never read cell values, ranges or workbook data.
-  const forbid = (name) => ({ get() { throw new Error(`Trigger must not access ${name}`); } });
-  const trapEvent = (authMode) => Object.defineProperties({ authMode }, {
-    value: forbid('e.value'),
-    oldValue: forbid('e.oldValue'),
-    range: forbid('e.range'),
-    source: forbid('e.source'),
-  });
-
-  // AuthMode.NONE is ignored.
-  sandbox.onEdit(trapEvent('NONE'));
-  sandbox.onSelectionChange(trapEvent('NONE'));
-  assert.deepEqual({ ...sandbox.pollSignal() }, { e: 0, s: 0, ok: true });
-
-  sandbox.onSelectionChange(trapEvent('LIMITED'));
-  const afterSelect = sandbox.pollSignal();
-  assert.equal(afterSelect.ok, true);
-  assert.equal(afterSelect.e, 0);
-  assert.ok(afterSelect.s > 0);
-
-  sandbox.onEdit(trapEvent('LIMITED'));
-  const afterEdit = sandbox.pollSignal();
-  assert.ok(afterEdit.e > 0);
-  assert.equal(afterEdit.s, afterSelect.s);
 });
 
-test('buildSheets builds demo and Marketplace add-on packages with minimal scopes', () => {
+test('buildSheets builds demo and Marketplace add-on packages with UI-only OAuth scope', () => {
   assert.throws(() => buildSheets('http://example.test', fs.mkdtempSync(path.join(os.tmpdir(), 'ep-sh-'))));
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'ep-sheets-'));
   const { demoDir, addonDir } = buildSheets('https://ergopets.app/addin', out);
 
-  // Demo package has DemoSetup.gs and top-level ErgoPets menu
-  assert.ok(fs.existsSync(path.join(demoDir, 'DemoSetup.gs')));
+  // Neither package ships DemoSetup.gs or spreadsheet scopes
+  for (const dir of [demoDir, addonDir]) {
+    assert.ok(!fs.existsSync(path.join(dir, 'DemoSetup.gs')));
+    const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'appsscript.json'), 'utf8'));
+    assert.deepEqual(manifest.oauthScopes, ['https://www.googleapis.com/auth/script.container.ui']);
+  }
+
   const demoGas = runGas(path.join(demoDir, 'Code.gs'));
-  demoGas.sandbox.onOpen({ authMode: 'LIMITED' });
+  demoGas.sandbox.onOpen({});
   assert.equal(demoGas.menus[0].kind, 'custom');
   demoGas.sandbox.openPetYard();
   assert.equal(demoGas.sidebars[0].tpl.paneUrl, 'https://ergopets.app/addin/pane/sheets.html');
 
-  // Marketplace add-on omits DemoSetup.gs, uses createAddonMenu() and Store edition (?ch=store)
-  assert.ok(!fs.existsSync(path.join(addonDir, 'DemoSetup.gs')));
   const addonGas = runGas(path.join(addonDir, 'Code.gs'));
-  addonGas.sandbox.onOpen({ authMode: 'LIMITED' });
+  addonGas.sandbox.onOpen({});
   assert.equal(addonGas.menus[0].kind, 'addon');
   addonGas.sandbox.openPetYard();
   assert.equal(addonGas.sidebars[0].tpl.paneUrl, 'https://ergopets.app/addin/pane/sheets.html?ch=store');
-
-  // Manifest keeps minimal OAuth scopes only
-  const manifest = JSON.parse(fs.readFileSync(path.join(addonDir, 'appsscript.json'), 'utf8'));
-  assert.deepEqual(manifest.oauthScopes, [
-    'https://www.googleapis.com/auth/spreadsheets.currentonly',
-    'https://www.googleapis.com/auth/script.container.ui',
-  ]);
-  assert.match(fs.readFileSync(path.join(addonDir, 'Code.gs'), 'utf8'), /@OnlyCurrentDoc/);
 });
 
 test('build emits sheets.html and badge-sheets.html without Office.js', () => {
