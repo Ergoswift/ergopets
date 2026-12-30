@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install ErgoPets beta for Excel · ErgoPets</title>
+  <meta name="description" content="Install the free ErgoPets beta add-in manually in Microsoft Excel on Windows, Mac, or the web.">
+  <link rel="icon" type="image/png" href="addin/assets/icons/icon-64.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Pixelify+Sans:wght@500;700&display=swap">
+  <style>
+    :root { --ink: #2B1B1E; --red: #C42620; --paper: #FBF7FF; --sky: #BFE3FF; --pf: 'Pixelify Sans', sans-serif; }
+    body { margin: 0; font-family: Nunito, sans-serif; background: var(--sky); color: var(--ink); line-height: 1.55; }
+    main { max-width: 640px; margin: 32px auto 64px; padding: 28px 32px; background: var(--paper); border: 4px solid var(--ink); border-radius: 20px; box-shadow: 0 12px 0 var(--ink); box-sizing: border-box; }
+    h1, h2, .bubble { font-family: var(--pf); font-weight: 700; }
+    h1 { margin: 8px 0 6px; font-size: 40px; line-height: 1.1; }
+    h2 { margin: 28px 0 10px; font-size: 26px; }
+    a { color: var(--ink); font-weight: 800; }
+    .back { display: inline-block; margin-bottom: 8px; text-decoration: none; }
+    .back:hover { text-decoration: underline; }
+    .bubble { display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; background: var(--red); color: #fff; border: 3px solid var(--ink); border-radius: 14px; box-shadow: inset 0 -5px 0 #9E1C17, 0 5px 0 var(--ink); font-size: 19px; text-decoration: none; }
+    .bubble.plain { background: #FFC83D; color: var(--ink); box-shadow: inset 0 -5px 0 #DFA31F, 0 5px 0 var(--ink); }
+    .bubble:hover { transform: translateY(-2px); }
+    ol { padding-left: 22px; }
+    li { margin: 6px 0; }
+    code { display: block; background: var(--ink); color: #fff; padding: 12px 14px; border-radius: 10px; overflow-x: auto; white-space: nowrap; user-select: all; font-size: 14px; }
+    summary { cursor: pointer; font-weight: 800; }
+    .note { padding: 12px 14px; background: #FFF8E7; border: 2px solid #E6D4A8; border-radius: 12px; font-size: 15px; }
+    @media (max-width: 680px) { main { margin: 16px; padding: 20px; } h1 { font-size: 32px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="./">← Back to ErgoPets</a>
+    <h1>Install ErgoPets beta in Excel</h1>
+    <p>While the Microsoft Marketplace listing is in review, you can sideload the free beta in Excel on Windows, Mac, or Excel on the web. ErgoPets never reads your cell values or writes to your workbook.</p>
+
+    <h2>Windows</h2>
+    <p><a class="bubble" href="ErgoPets-Windows.zip" download>Download ErgoPets for Windows</a></p>
+    <ol>
+      <li>Close Excel.</li>
+      <li>In your Downloads folder, right-click <b>ErgoPets-Windows</b> and choose <b>Extract All</b>.</li>
+      <li>In the extracted folder, double-click <b>Install ErgoPets</b>.</li>
+      <li>Open Excel and choose <b>Pet yard</b> on the Home tab (or look under <b>Home › Add-ins › Developer Add-ins</b>).</li>
+    </ol>
+    <p class="note"><b>Windows may show a warning</b> because this beta script isn't signed yet. Both scripts are short plain text that you can read in Notepad first. If Windows or antivirus blocks them, leave your security settings as they are and use Excel on the web below instead.</p>
+    <details>
+      <summary>Prefer PowerShell?</summary>
+      <p>Close Excel, open PowerShell, paste this line and press Enter (you can <a href="addin/install.ps1">read the script</a> first):</p>
+      <code>irm https://ergopets.app/addin/install.ps1 | iex</code>
+    </details>
+
+    <h2>Mac and Excel on the web</h2>
+    <p><a class="bubble plain" href="addin/manifest.xml" download="ErgoPets.xml">Download ErgoPets.xml</a></p>
+    <ol>
+      <li>Open any workbook in Excel on Mac or Excel on the web.</li>
+      <li>Go to <b>Home › Add-ins › More Add-ins › My Add-ins › Upload My Add-in</b>.</li>
+      <li>Choose <b>ErgoPets.xml</b>, then click <b>Pet yard</b> on the Home tab.</li>
+    </ol>
+
+    <h2>Uninstall anytime</h2>
+    <p>On Windows, close Excel and remove <b>ErgoPets for Excel</b> under <b>Settings › Apps</b>, or double-click <b>Uninstall ErgoPets</b> from the downloaded folder (PowerShell: <code>irm https://ergopets.app/addin/uninstall.ps1 | iex</code>). On Mac or the web, remove it under <b>My Add-ins</b>.</p>
+  </main>
+</body>
+</html>

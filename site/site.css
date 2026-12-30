@@ -79,4 +79,6 @@ footer .made { font-size: 30px; }
 .choice p { margin: 0; font-size: 15px; line-height: 1.45; flex: 1; }
 .choice .bubble { justify-content: center; min-height: 46px; padding: 0 18px; font-size: 18px; text-align: center; }
 .bubble.disabled { opacity: .7; cursor: default; transform: none; }
+.beta-box { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; padding-top: 12px; border-top: 2px dashed #DDD2E4; }
+.beta-label { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #6B5F66; }
 .choice-note { font-size: 13px; color: #6B5F66; }

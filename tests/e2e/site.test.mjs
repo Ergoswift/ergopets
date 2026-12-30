@@ -80,6 +80,8 @@ test('Get ErgoPets opens a chooser for Google Sheets and Microsoft Excel', async
   await page.click('#get');
   assert.equal(await page.isVisible('#get-modal'), true);
   assert.match(await page.getAttribute('#get-sheets', 'href'), /^https:\/\/docs\.google\.com\/spreadsheets\/d\/[^/]+\/copy$/);
+  assert.equal(await page.getAttribute('#get-excel', 'href'), 'excel.html');
+  assert.equal(await page.locator('#get-modal .bubble.disabled').count(), 2);
   assert.match(await page.textContent('#get-modal'), /Google Sheets[\s\S]*Microsoft Excel/);
   await page.keyboard.press('Escape');
   assert.equal(await page.isHidden('#get-modal'), true);
