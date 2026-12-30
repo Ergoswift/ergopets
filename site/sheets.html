@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Try ErgoPets beta in Google Sheets · ErgoPets</title>
+  <meta name="description" content="Try the free ErgoPets beta workbook in Google Sheets while the official Google Workspace Marketplace add-on is in review.">
+  <link rel="canonical" href="https://ergopets.app/sheets">
+  <link rel="icon" type="image/png" href="addin/assets/icons/icon-64.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Pixelify+Sans:wght@500;700&display=swap">
+  <style>
+    :root { --ink: #2B1B1E; --red: #C42620; --paper: #FBF7FF; --sky: #BFE3FF; --pf: 'Pixelify Sans', sans-serif; }
+    body { margin: 0; font-family: Nunito, sans-serif; background: var(--sky); color: var(--ink); line-height: 1.55; }
+    main { max-width: 640px; margin: 32px auto 64px; padding: 28px 32px; background: var(--paper); border: 4px solid var(--ink); border-radius: 20px; box-shadow: 0 12px 0 var(--ink); box-sizing: border-box; }
+    h1, h2, .bubble { font-family: var(--pf); font-weight: 700; }
+    h1 { margin: 8px 0 6px; font-size: 40px; line-height: 1.1; }
+    h2 { margin: 28px 0 10px; font-size: 26px; }
+    a { color: var(--ink); font-weight: 800; }
+    .back { display: inline-block; margin-bottom: 8px; text-decoration: none; }
+    .back:hover { text-decoration: underline; }
+    .acts { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
+    .bubble { display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; background: var(--red); color: #fff; border: 3px solid var(--ink); border-radius: 14px; box-shadow: inset 0 -5px 0 #9E1C17, 0 5px 0 var(--ink); font-size: 19px; text-decoration: none; }
+    .bubble.plain { background: #FFC83D; color: var(--ink); box-shadow: inset 0 -5px 0 #DFA31F, 0 5px 0 var(--ink); }
+    .bubble:hover { transform: translateY(-2px); }
+    ol { padding-left: 22px; }
+    li { margin: 8px 0; }
+    .note { padding: 12px 14px; background: #FFF4CC; border: 2px solid #D9A726; border-radius: 12px; font-size: 15px; color: #3D2B05; }
+    .privacy { padding: 12px 14px; background: #E8F5E9; border: 2px solid #A5D6A7; border-radius: 12px; font-size: 15px; color: #1B431E; }
+    @media (max-width: 680px) { main { margin: 16px; padding: 20px; } h1 { font-size: 32px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="./">← Back to ErgoPets</a>
+    <h1>Try ErgoPets beta in Google Sheets</h1>
+    <p>While our official Google Workspace Marketplace add-on is in review, you can try ErgoPets inside real Google Sheets using a private copy of the beta demo sheet.</p>
+
+    <div class="acts">
+      <a class="bubble" id="open-sheets-demo" href="https://docs.google.com/spreadsheets/d/1faIjCUNxrU1aW0jsNaE0AGkTJkAQctpA9Uve38awf4o/copy" target="_blank" rel="noopener">Open Google Sheets demo ↗</a>
+      <a class="bubble plain" href="demo.html">Or try instant browser demo</a>
+    </div>
+
+    <h2>How to open the pet yard</h2>
+    <ol>
+      <li>Click <b>Open Google Sheets demo</b> above (opens in a new tab). Sign into your Google account if prompted.</li>
+      <li>Google will show a <b>Copy document</b> page with a yellow banner saying <i>“The attached Apps Script file and functionality will also be copied.”</i> Click <b>Make a copy</b> (or click <b>View Apps Script file</b> first if you want to inspect all ~35 lines of code).</li>
+      <li>Once your private copy opens, click <b>ErgoPets › Open Pet yard</b> in the top menu bar.</li>
+      <li>The first time you open the yard, Google will show <b>“Google hasn’t verified this app”</b> because the beta sheet isn’t verified in the Marketplace yet. Click <b>Advanced › Go to Ergopets (unsafe)</b> and allow the single sidebar permission.</li>
+    </ol>
+
+    <p class="note"><b>Why the warnings?</b> Any shared Google Sheet with an attached Apps Script triggers Google’s yellow copy banner and “unverified app” screen until the official add-on passes Google Workspace Marketplace review. Once our Marketplace listing goes live, you’ll be able to install ErgoPets into any Google Sheet with zero warnings.</p>
+
+    <p class="privacy"><b>Zero access to your spreadsheet:</b> ErgoPets for Google Sheets requests only Google’s sidebar UI permission (<code>script.container.ui</code>). It never asks for spreadsheet access and cannot read or change your cells.</p>
+
+    <h2>Remove it anytime</h2>
+    <p>Just delete the copied sheet from your Google Drive. You can also revoke sidebar access anytime under <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">Google Account connections</a>.</p>
+  </main>
+</body>
+</html>

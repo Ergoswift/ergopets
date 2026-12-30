@@ -80,7 +80,7 @@ test('Get ErgoPets opens a chooser for the live browser demo, Google Sheets, and
   await page.click('#get');
   assert.equal(await page.isVisible('#get-modal'), true);
   assert.equal(await page.getAttribute('#get-demo', 'href'), 'demo.html');
-  assert.match(await page.getAttribute('#get-sheets', 'href'), /^https:\/\/docs\.google\.com\/spreadsheets\/d\/[^/]+\/copy$/);
+  assert.equal(await page.getAttribute('#get-sheets', 'href'), 'sheets.html');
   assert.equal(await page.getAttribute('#get-excel', 'href'), 'excel.html');
   assert.equal(await page.locator('#get-modal .bubble.disabled').count(), 2);
   assert.equal(await page.locator('#get-modal .beta-warn').count(), 2);
