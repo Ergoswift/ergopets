@@ -3,7 +3,9 @@ __pycache__/
 *.pyc
 .DS_Store
 dist/
+dist-sheets/
 dist-site/
 node_modules/
 dist/
+dist-sheets/
 dist-site/

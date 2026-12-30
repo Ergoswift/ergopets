@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ErgoPets</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #BFE3FF;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #2B1B1E;
+    }
+    iframe {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .fallback {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .fallback[hidden] { display: none; }
+    .fallback button {
+      padding: 8px 14px;
+      border: 2px solid #2B1B1E;
+      border-radius: 10px;
+      background: #FFC83D;
+      color: #2B1B1E;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body data-origin="<?= paneOrigin ?>" data-init-edit="<?= initEdit ?>" data-init-select="<?= initSelect ?>">
+  <div class="fallback" id="fallback" hidden>
+    <strong>ErgoPets is taking a moment to load.</strong>
+    <span>Check your internet connection, or try reloading the sidebar.</span>
+    <button type="button" id="retry">Reload</button>
+  </div>
+  <iframe id="pane" src="<?= paneUrl ?>" allow="autoplay" title="ErgoPets"></iframe>
+  <script>
+    (function () {
+      var PANE_ORIGIN = document.body.dataset.origin;
+      var frame = document.getElementById('pane');
+      var fallback = document.getElementById('fallback');
+      var retry = document.getElementById('retry');
+
+      var ACTIVE_MS = 1500;
+      var IDLE_MS = 3500;
+      var IDLE_AFTER_MS = 60000;
+      var MAX_BACKOFF_MS = 15000;
+
+      var paneReady = false;
+      var polling = false;
+      var timer = null;
+      var lastEdit = Number(document.body.dataset.initEdit) || 0;
+      var lastSelect = Number(document.body.dataset.initSelect) || 0;
+      var lastChangeAt = Date.now();
+      var failures = 0;
+
+      function post(type) {
+        if (!frame.contentWindow) return;
+        frame.contentWindow.postMessage({ source: 'ergopets-sheets', type: type }, PANE_ORIGIN);
+      }
+
+      function hasBridge() {
+        return typeof google !== 'undefined' && google.script && google.script.run;
+      }
+
+      function schedule(ms) {
+        clearTimeout(timer);
+        if (document.hidden || !paneReady) return;
+        timer = setTimeout(poll, ms);
+      }
+
+      function nextInterval() {
+        return Date.now() - lastChangeAt > IDLE_AFTER_MS ? IDLE_MS : ACTIVE_MS;
+      }
+
+      function poll() {
+        if (polling || document.hidden || !paneReady) return;
+        if (!hasBridge()) {
+          post('no-events');
+          return;
+        }
+        polling = true;
+        google.script.run
+          .withSuccessHandler(function (res) {
+            polling = false;
+            failures = 0;
+            if (!res || !res.ok) {
+              schedule(IDLE_MS);
+              return;
+            }
+            var now = Date.now();
+            if (res.e > lastEdit) {
+              lastEdit = res.e;
+              // Pressing Enter after an edit also moves selection; wake takes priority.
+              if (res.s > lastSelect) lastSelect = res.s;
+              lastChangeAt = now;
+              post('edit');
+            } else if (res.s > lastSelect) {
+              lastSelect = res.s;
+              lastChangeAt = now;
+              post('select');
+            }
+            schedule(nextInterval());
+          })
+          .withFailureHandler(function () {
+            polling = false;
+            failures += 1;
+            var wait = Math.min(MAX_BACKOFF_MS, ACTIVE_MS * Math.pow(2, Math.min(failures, 4)));
+            schedule(wait);
+          })
+          .pollSignal();
+      }
+
+      var loadGuard = setTimeout(function () {
+        if (!paneReady) fallback.hidden = false;
+      }, 10000);
+
+      retry.addEventListener('click', function () {
+        fallback.hidden = true;
+        frame.src = frame.src;
+      });
+
+      window.addEventListener('message', function (event) {
+        if (event.origin !== PANE_ORIGIN || event.source !== frame.contentWindow) return;
+        if (!event.data || event.data.source !== 'ergopets-pane') return;
+        if (event.data.type === 'ready') {
+          paneReady = true;
+          clearTimeout(loadGuard);
+          fallback.hidden = true;
+          post(hasBridge() ? 'hello' : 'no-events');
+          if (hasBridge()) poll();
+        }
+      });
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          clearTimeout(timer);
+        } else if (paneReady && hasBridge()) {
+          poll();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

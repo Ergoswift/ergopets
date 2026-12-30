@@ -32,7 +32,8 @@ Little companions for big spreadsheets. Free, open-source pixel pets that live i
 |---|---|
 | `src/engine/` | The pet engine: behaviour, movement, ball and unlocks. No Office or DOM code, so a future Windows companion can reuse it |
 | `src/render/` | Draws pets and accessories from the sprite data |
-| `src/pane/` | The Excel side pane ("Pet yard") and the only code that talks to Excel |
+| `src/pane/` | The spreadsheet side pane ("Pet yard") and the adapters for Excel and Google Sheets |
+| `sheets/` | Google Sheets Apps Script shell (`Code.gs`, `Sidebar.html`, `appsscript.json`, `DemoSetup.gs`) |
 | `src/assets/` | `pets.json` (generated sprite data) and icons |
 | `sprites/` | Hand-placed pixel art source (`concepts/styles.py`) and exported PNG sheets |
 | `tools/` | Sprite export, scenery, previews, build and a tiny local server |
@@ -57,9 +58,10 @@ python3 tools/export_pets.py           # art -> src/assets/pets.json and PNG she
 npm test                               # engine + build tests
 npm run test:e2e                       # pane tests in headless Chrome (CHROME_PATH to override)
 npm run serve                          # http://127.0.0.1:3000/pane/taskpane.html (demo mode)
+npm run build:sheets                   # dist-sheets/demo/ and dist-sheets/addon/ for Google Sheets
 node tools/build.mjs https://host/path # dist/ + manifest.xml for sideloading
 ```
-See [docs/SIDELOAD.md](docs/SIDELOAD.md) to try it in Excel and [docs/UNINSTALL.md](docs/UNINSTALL.md) to remove it.
+See [docs/SIDELOAD.md](docs/SIDELOAD.md) to try it in Excel, [docs/GOOGLE_SHEETS.md](docs/GOOGLE_SHEETS.md) for Google Sheets (demo workbook & Workspace Marketplace add-on), and [docs/UNINSTALL.md](docs/UNINSTALL.md) to remove it.
 
 ## Licence
 - Code: [MIT](LICENSE)

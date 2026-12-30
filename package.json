@@ -18,6 +18,7 @@
     "test:e2e": "node --test tests/e2e/*.test.mjs",
     "manifest:store": "node tools/build_store.mjs",
     "build": "node tools/build.mjs",
+    "build:sheets": "node tools/build_sheets.mjs",
     "build:site": "node tools/build_site.mjs"
   },
   "devDependencies": {

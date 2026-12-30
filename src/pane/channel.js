@@ -1,7 +1,10 @@
-// Which edition is running. The Microsoft Marketplace manifest opens the pane
-// with ?ch=store (see tools/build_store.mjs); every other install has no mark.
-//
-// The Store edition is the same add-in with the focus tools first: a short
-// welcome, Focus and Sounds at the front of the PetPhone, break reminders next
-// to the timer, and nothing that isn't in this version yet.
-export const STORE = new URLSearchParams(location.search).get('ch') === 'store';
+// Which edition and host are running.
+// - ?ch=store (see tools/build_store.mjs, tools/build_sheets.mjs): the Marketplace
+//   edition — focus tools first, a short welcome, break reminders next to the
+//   timer, and nothing unfinished on show.
+// - ?host=sheets or <html data-host="sheets"> (see tools/build.mjs): running in
+//   Google Sheets instead of Microsoft Excel.
+const params = new URLSearchParams(globalThis.location?.search || '');
+export const STORE = params.get('ch') === 'store';
+export const HOST = globalThis.document?.documentElement?.dataset?.host === 'sheets' || params.get('host') === 'sheets' ? 'sheets' : 'excel';
+export const IN_SHEETS = HOST === 'sheets';

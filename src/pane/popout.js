@@ -6,7 +6,7 @@
 //   float   - from a browser page: a small window that stays on top of everything.
 // Only the pets' own settings are passed along, never anything from a workbook.
 
-import { STORE } from './channel.js';
+import { STORE, IN_SHEETS } from './channel.js';
 
 const params = new URLSearchParams(location.search);
 /** null in the ordinary pane, otherwise 'window', 'browser' or 'float'. */
@@ -16,23 +16,34 @@ const ui = () => globalThis.Office?.context?.ui;
 const event = (name) => globalThis.Office?.EventType?.[name] || name[0].toLowerCase() + name.slice(1);
 const supports = (set, v) => { try { return !!globalThis.Office.context.requirements.isSetSupported(set, v); } catch { return false; } };
 const parse = (t) => { try { return JSON.parse(t); } catch { return null; } };
-const badgeAddress = () => new URL('badge.html', location.href).href.split(/[?#]/)[0];
-const address = (kind) => { const u = new URL(location.href); u.search = `?popout=${kind}${STORE ? '&ch=store' : ''}`; u.hash = ''; return u; };
+const badgeAddress = () => new URL(location.pathname.endsWith('/sheets.html') ? 'badge-sheets.html' : 'badge.html', location.href).href.split(/[?#]/)[0];
+const address = (kind) => {
+  const u = new URL(location.href);
+  const host = IN_SHEETS && !u.pathname.endsWith('/sheets.html') ? '&host=sheets' : '';
+  u.search = `?popout=${kind}${host}${STORE ? '&ch=store' : ''}`;
+  u.hash = '';
+  return u;
+};
+const canFloat = () => {
+  if (!('documentPictureInPicture' in window)) return false;
+  try { return window.top === window; } catch { return false; }
+};
 
-/** Which ways out there are from here. `inOffice`: running inside Excel. */
-export function waysOut(inOffice) {
+/** Which ways out there are from here. `inOffice`: running inside Excel. `inSheets`: inside Google Sheets. */
+export function waysOut(inOffice, inSheets = false) {
   return {
     window: !POPOUT && (!inOffice || (supports('DialogApi', '1.2') && !!ui()?.displayDialogAsync)),
-    browser: !POPOUT && inOffice,
-    float: !inOffice && POPOUT !== 'float' && POPOUT !== 'window' && 'documentPictureInPicture' in window,
+    browser: !POPOUT && (inOffice || inSheets),
+    float: !inOffice && !inSheets && POPOUT !== 'float' && POPOUT !== 'window' && canFloat(),
   };
 }
 
 /** The badge's own window, and which kind: on top of everything if the browser can, or null if there's no way. */
-export function badgeWay(inOffice) {
+export function badgeWay(inOffice, inSheets = false) {
   if (POPOUT === 'window' || POPOUT === 'float') return null; // it's already in a small window
   if (inOffice) return waysOut(true).window ? 'window' : null;
-  return 'documentPictureInPicture' in window ? 'float' : 'window';
+  if (inSheets) return 'window';
+  return canFloat() ? 'float' : 'window';
 }
 
 /**

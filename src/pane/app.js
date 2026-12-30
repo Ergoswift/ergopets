@@ -2,10 +2,11 @@ import { Yard, makeRng } from '../engine/yard.js';
 import { ACCESSORIES, isUnlocked, lockReason, recordVisit, isBirthday } from '../engine/progress.js';
 import { SpriteBank, drawAccessories } from '../render/sprites.js';
 import { BreakWatcher, SOUNDS as AMBIENT, MODE_SOUNDS, chooseMix, sessionAt, pauseSession, resumeSession, restFor, breakEvery } from '../engine/wellbeing.js';
-import { STORE } from './channel.js';
+import { STORE, IN_SHEETS } from './channel.js';
 import { Soundscape } from './soundscape.js';
 import { load, save, reset, upgrade, loadPlace, savePlace, onSavedElsewhere } from './storage.js';
 import { connectExcel } from './excel-adapter.js';
+import { connectSheets } from './sheets-adapter.js';
 import { createMail } from './mail.js';
 import { drawPostie } from '../render/postie.js';
 import { getWeather, LABELS, formatTemp, useFahrenheit } from './weather.js';
@@ -443,7 +444,7 @@ function badgeView() {
     rest: ['Break time', `${clock(at.left)} remaining`, ['again', 'end']],
     ready: ['Another round?', 'Whenever you like', ['again', 'end']],
   }[at.phase];
-  return { title, line, pet: badgePet(), acts: [...acts.filter(Boolean), mini ? 'back' : badgeWay(inOffice) && 'out'].filter(Boolean), dark: document.body.classList.contains('theme-dark') };
+  return { title, line, pet: badgePet(), acts: [...acts.filter(Boolean), mini ? 'back' : badgeWay(inOffice, inSheets) && 'out'].filter(Boolean), dark: document.body.classList.contains('theme-dark') };
 }
 
 function showBadge() {
@@ -497,7 +498,7 @@ async function badgeOut() {
     },
     onClosed: () => { gone = true; if (mini === w) { mini = null; showBadge(); } },
   };
-  try { w = await (badgeWay(inOffice) === 'float' ? floatBadge(opts) : openWindow(opts)); } catch { /* blocked */ }
+  try { w = await (badgeWay(inOffice, inSheets) === 'float' ? floatBadge(opts) : openWindow(opts)); } catch { /* blocked */ }
   if (!w) { setChipNote('The window couldn’t open', 8000); return; }
   if (gone) return;
   mini = w;
@@ -581,7 +582,7 @@ function showSound() {
 }
 
 function soundNote() {
-  if (!scape.supported) return 'This version of Excel can’t play sounds.';
+  if (!scape.supported) return `This version of ${hostName} can’t play sounds.`;
   if (modeSounds) return `Playing the ${MODE_INFO[state.mode.id][0]} sounds.`;
   if (!state.sound.match) return '';
   return weather ? `${LABELS[weather.kind]} · ${weather.place}` : 'No live weather right now, so no rain either.';
@@ -726,6 +727,8 @@ let out = null;       // the window the pets are in: { send, close }
 let pane = null;      // in that window: the way back to the pane
 let place = null;     // the city chosen for the weather
 let inOffice = false;
+let inSheets = false;
+const hostName = IN_SHEETS ? 'Google Sheets' : 'Excel';
 
 function setAway(away) {
   $('away').hidden = !away;
@@ -785,13 +788,14 @@ async function floatPets() {
 }
 
 function setupPopout() {
-  const ways = waysOut(inOffice), btn = $('dock-pop');
+  const ways = waysOut(inOffice, inSheets), btn = $('dock-pop');
   const go = { window: letOut, browser: () => openInBrowser({ state, place }), float: floatPets };
   for (const k of Object.keys(go)) { $(`pop-${k}`).hidden = !ways[k]; $(`pop-${k}`).addEventListener('click', go[k]); }
   const first = Object.keys(go).find((k) => ways[k]);
   $('dock-pop-item').hidden = !first && !pane;
-  if (pane) { btn.setAttribute('aria-label', 'Take the pets back to Excel'); btn.querySelector('span').textContent = 'Go home'; }
+  if (pane) { btn.setAttribute('aria-label', `Take the pets back to ${hostName}`); btn.querySelector('span').textContent = 'Go home'; }
   else if (first === 'float') btn.setAttribute('aria-label', 'Float on top of everything');
+  else if (IN_SHEETS) btn.setAttribute('aria-label', 'Let the pets out of Google Sheets');
   btn.title = btn.getAttribute('aria-label');
   btn.addEventListener('click', () => { if (pane) { pane.send({ type: 'home' }); window.close(); } else go[first](); });
   $('away-home').addEventListener('click', () => { out?.close(); comeHome(); });
@@ -1493,18 +1497,27 @@ async function start() {
   wellbeingTick();
   setInterval(wellbeingTick, 1000);
 
-  const conn = POPOUT ? { mode: 'popout' } : await connectExcel({ onEdit: onExcelEdit, onSelect: onExcelSelect })
-    .catch((e) => ({ mode: 'error', detail: [e?.code, e?.message].filter(Boolean).join(': ') }));
-  inOffice = !['browser', 'popout'].includes(conn.mode);
+  if (IN_SHEETS) $('mail-byhand').querySelector('label').textContent = 'Google Sheets didn’t allow copying. Press Ctrl+C to copy this:';
+  const conn = POPOUT
+    ? { mode: 'popout' }
+    : IN_SHEETS
+      ? await connectSheets({ onEdit: onExcelEdit, onSelect: onExcelSelect })
+          .catch((e) => ({ mode: 'error', detail: [e?.code, e?.message].filter(Boolean).join(': ') }))
+      : await connectExcel({ onEdit: onExcelEdit, onSelect: onExcelSelect })
+          .catch((e) => ({ mode: 'error', detail: [e?.code, e?.message].filter(Boolean).join(': ') }));
+  inOffice = !IN_SHEETS && !['browser', 'popout'].includes(conn.mode);
+  inSheets = IN_SHEETS && !['browser', 'popout'].includes(conn.mode);
   setupPopout();
   showBadge();
-  if (!POPOUT) officeDark = detectOfficeDark();
+  if (!POPOUT && inOffice) officeDark = detectOfficeDark();
   applyTheme();
   const notes = {
-    browser: 'Demo mode: open ErgoPets in Excel for naps, wake-ups and peeks.',
+    browser: `Demo mode: open ErgoPets in ${hostName} for naps, wake-ups and peeks.`,
     'excel-no-events': 'This version of Excel can’t send ErgoPets edit and selection signals, so reactions are off.',
-    error: 'Couldn’t connect to Excel events. Your pets still work; reactions are off.',
+    'sheets-no-events': 'Couldn’t connect to Google Sheets events. Your pets still work; reactions are off.',
+    error: `Couldn’t connect to ${hostName} events. Your pets still work; reactions are off.`,
     excel: '',
+    sheets: '',
   };
   $('mode-note').textContent = (notes[conn.mode] ?? '') + (conn.detail ? ` (${conn.detail})` : '');
   window.__ergopets = { yard, mail, get state() { return state; }, mode: conn.mode, openPhone, closePhone, get theme() { return theme; }, get weather() { return weather; }, get place() { return place; }, get out() { return out; }, bowlRect, scape, breaks, wellbeingTick };

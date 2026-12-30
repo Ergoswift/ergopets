@@ -4,6 +4,9 @@ import { SpriteBank } from './lib/render/sprites.js';
 import { startCritters } from './critters.js';
 
 const $ = (id) => document.getElementById(id);
+// Paste your shared Google Sheets demo link here (https://docs.google.com/spreadsheets/d/<ID>/copy)
+// once the demo workbook is created (see docs/GOOGLE_SHEETS.md).
+const SHEETS_DEMO_URL = '';
 const CREW = ['capy', 'miso', 'biscuit', 'frog', 'swifty'];
 const SOUNDS = { swift: 'Chirp!', cat: 'Mew!', dog: 'Woof!', capybara: 'Squeak!', frog: 'Ribbit!' };
 const BALL = ['.KKK.', 'KRRWK', 'KRRRK', 'KWRRK', '.KKK.'];
@@ -167,18 +170,24 @@ show(0);
 // ------------------------------------------------------------------ roaming pets
 const critters = still ? null : startCritters({ data, bank, scale });
 
-// The add-in has no download yet, so say so where people click.
-$('get').addEventListener('click', (e) => {
-  e.preventDefault();
-  const b = $('get').getBoundingClientRect(), h = $('hero').getBoundingClientRect();
-  const el = document.createElement('div');
-  el.className = 'pop';
-  el.textContent = 'Almost ready!';
-  el.style.left = `${b.left + b.width / 2 - h.left}px`;
-  el.style.top = `${b.top - h.top}px`;
-  $('fx').append(el);
-  setTimeout(() => el.remove(), 1400);
-});
+// Link to the Google Sheets demo workbook once configured; otherwise say it's almost ready.
+if (SHEETS_DEMO_URL) {
+  $('get').href = SHEETS_DEMO_URL;
+  $('get').target = '_blank';
+  $('get').rel = 'noopener';
+} else {
+  $('get').addEventListener('click', (e) => {
+    e.preventDefault();
+    const b = $('get').getBoundingClientRect(), h = $('hero').getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = 'pop';
+    el.textContent = 'Almost ready!';
+    el.style.left = `${b.left + b.width / 2 - h.left}px`;
+    el.style.top = `${b.top - h.top}px`;
+    $('fx').append(el);
+    setTimeout(() => el.remove(), 1400);
+  });
+}
 
 // ------------------------------------------------------------------ run
 function resize() {
