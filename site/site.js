@@ -6,7 +6,7 @@ import { startCritters } from './critters.js';
 const $ = (id) => document.getElementById(id);
 // Paste your shared Google Sheets demo link here (https://docs.google.com/spreadsheets/d/<ID>/copy)
 // once the demo workbook is created (see docs/GOOGLE_SHEETS.md).
-const SHEETS_DEMO_URL = '';
+const SHEETS_DEMO_URL = 'https://docs.google.com/spreadsheets/d/1faIjCUNxrU1aW0jsNaE0AGkTJkAQctpA9Uve38awf4o/copy';
 const CREW = ['capy', 'miso', 'biscuit', 'frog', 'swifty'];
 const SOUNDS = { swift: 'Chirp!', cat: 'Mew!', dog: 'Woof!', capybara: 'Squeak!', frog: 'Ribbit!' };
 const BALL = ['.KKK.', 'KRRWK', 'KRRRK', 'KWRRK', '.KKK.'];
